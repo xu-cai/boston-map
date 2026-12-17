@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boston tourist map</title>
+<meta name="description" content="Free interactive 2D and 3D tourist map of Boston and Cambridge: aerial photos, every building in 3D, the Freedom Trail and walking tours, live MBTA trains and arrival times, photos of 89 sights.">
+<meta property="og:title" content="Boston tourist map: 2D, 3D and live trains">
+<meta property="og:description" content="Explore Boston in 3D with aerial photos, walking tours and live MBTA trains.">
+<meta property="og:image" content="img/og.jpg">
+<meta name="theme-color" content="#0c2340">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1620);--ink:light-dark(#13202e,#e8edf3);--mute:light-dark(#5b6876,#9aa7b5);--line:light-dark(#e3e6ea,#243241);
+--navy:#0c2340;--brick:#b3261e;--gold:#e5a823;--chip:light-dark(#f1f3f5,#1a2533);--hover:light-dark(#f4f6f8,#182230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Libre Franklin",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{display:grid;grid-template-columns:380px minmax(0,1fr);height:100dvh}
+#map{position:relative;height:100%}
+#map canvas{outline:none}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);z-index:3;height:100%;overflow:hidden}
+header{background:var(--navy);color:#fff;padding:18px 18px 0}
+header h1{margin:0;font-size:38px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+header p{margin:4px 0 14px;color:#c9d6e6;font-size:14px}
+#tabs{display:flex;gap:2px}
+#tabs button{flex:1;background:none;border:0;color:#c9d6e6;padding:10px 4px 12px;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+#tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)}
+.pane{flex:1;overflow:auto;padding:14px 16px 24px}
+.pane[hidden]{display:none}
+#q{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--chip)}
+#res{list-style:none;margin:6px 0 0;padding:0}
+#res li button,.list button.it{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:none;border:0;padding:8px 6px;border-radius:8px;min-height:44px}
+#res li button:hover,.list button.it:hover{background:var(--hover)}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.it b{display:block;font-weight:600;line-height:1.25}.it small{color:var(--mute);font-size:13px}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:6px 11px 6px 7px;min-height:36px;font-size:14px}
+.chip i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+h2{font-size:13px;color:var(--mute);font-weight:600;margin:18px 0 6px}
+.list{display:grid}
+.tour{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:none;text-align:start;width:100%;display:block}
+.tour:hover{background:var(--hover)}
+.tour b{font-size:17px;display:flex;align-items:center;gap:8px}.tour b i{width:12px;height:12px;border-radius:3px}
+.tour p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.tour .m{font-size:13px;margin-top:6px;color:var(--ink);font-weight:500}
+#tourbox[hidden]{display:none}
+#tourbox .bar{display:flex;gap:6px;margin:10px 0}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:8px 12px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .btn.pri{background:var(--gold);color:#13202e;border-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{background:var(--gold);color:#13202e;border-color:var(--gold)}}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li button{display:flex;gap:10px;width:100%;background:none;border:0;text-align:start;padding:7px 4px;border-radius:8px;align-items:center;min-height:44px}
+.steps li button:hover{background:var(--hover)}
+.steps li.on button{background:var(--hover);font-weight:700}
+.steps small{color:var(--mute)}
+.lg{display:grid;gap:2px}
+.lg label{display:flex;gap:10px;align-items:center;padding:6px 4px;min-height:40px;border-radius:8px}
+.lg label:hover{background:var(--hover)}
+.lg input{width:18px;height:18px;accent-color:var(--navy)}
+.sw{width:26px;height:6px;border-radius:3px;flex:none}
+.sw.c{width:14px;height:14px;border-radius:50%;margin:0 6px}
+.lg small{color:var(--mute);margin-inline-start:auto;font-size:12px}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+/* map overlays */
+#ctl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:2;align-items:flex-end}
+.seg{display:flex;background:var(--bg);border-radius:12px;box-shadow:0 2px 10px rgb(0 0 0/.18);padding:4px}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:800;font-size:16px;min-height:44px;min-width:56px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.tool{background:var(--bg);border:0;border-radius:12px;box-shadow:0 2px 10px rgb(0 0 0/.18);padding:8px 14px;min-height:44px;font-weight:600;font-size:14px}
+.tool[aria-pressed=true]{background:var(--gold);color:#13202e}
+#sun{position:absolute;left:12px;bottom:28px;z-index:2;background:var(--bg);border-radius:12px;box-shadow:0 2px 10px rgb(0 0 0/.18);padding:8px 12px;display:flex;align-items:center;gap:10px;width:min(420px,calc(100% - 24px))}
+#sun label{font-weight:600;font-size:13px;white-space:nowrap}
+#sun input{flex:1;accent-color:var(--gold);height:28px}
+#sunv{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;color:var(--mute);min-width:9.5em}
+#sun button{border:0;background:var(--chip);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;min-height:36px}
+#status{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:2;background:var(--navy);color:#fff;border-radius:99px;padding:7px 14px;font-size:13px;box-shadow:0 2px 10px rgb(0 0 0/.2);pointer-events:none;transition:opacity .4s;white-space:nowrap}
+#status.done{opacity:0}
+#card{position:absolute;left:12px;top:12px;z-index:3;width:min(380px,calc(100% - 24px));max-height:calc(100% - 100px);overflow:auto;background:var(--bg);border-radius:14px;box-shadow:0 6px 24px rgb(0 0 0/.25)}
+#card[hidden]{display:none}
+#card .hd{padding:14px 16px 12px;color:#fff;position:relative}
+#card .hd small{font-weight:600;opacity:.9;font-size:13px}
+#card h3{margin:2px 0 0;font-size:24px;line-height:1.15;font-weight:800;padding-inline-end:36px}
+#card .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:rgb(255 255 255/.2);color:#fff;font-size:20px;line-height:1}
+#card .bd{padding:12px 16px 16px}
+#card .bd p{margin:0 0 10px}
+#card .tip{background:var(--chip);border-radius:10px;padding:9px 11px;font-size:14px}
+#card .tip b{display:block;font-size:12px;color:var(--mute);font-weight:600}
+#card .meta{font-size:14px;display:grid;gap:4px;margin:10px 0}
+#card .meta span{color:var(--mute)}
+#card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#card .acts a,#card .acts button{font-size:14px;text-decoration:none;color:inherit}
+#card .near{margin-top:12px;font-size:14px}
+#card .near button{background:none;border:0;padding:4px 0;text-align:start;color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ln{display:inline-block;color:#fff;font-size:12px;font-weight:700;border-radius:4px;padding:1px 6px;margin-inline-end:4px}
+#meas{position:absolute;bottom:84px;left:12px;z-index:2;background:var(--bg);border-radius:12px;box-shadow:0 2px 10px rgb(0 0 0/.18);padding:10px 14px;font-size:14px}
+#meas[hidden]{display:none}
+.maplibregl-ctrl-attrib{font-size:11px}
+#card .ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--chip)}
+#card .cr{font-size:11px;color:var(--mute);padding:4px 16px 0;display:block}
+#card .cr a{color:inherit}
+.dep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;font-size:14px;margin:8px 0}
+.dep b{font-variant-numeric:tabular-nums;text-align:end}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgb(47 191 113/.25)}
+.ctlrow{display:flex;gap:8px}
+.maplibregl-ctrl-group{border-radius:12px!important}
+.maplibregl-ctrl-group button{width:40px!important;height:40px!important}
+@media(max-width:760px){
+ #app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ aside{order:2;height:auto;max-height:40dvh;border-right:0;border-top:1px solid var(--line)}
+ header{padding:10px 14px 0;display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:12px}
+ header h1{font-size:26px}header p{margin:0 0 8px;font-size:12px;align-self:center}
+ #tabs{grid-column:1/-1}
+ #tabs button{padding:6px 4px 8px}
+ #sun{bottom:24px;width:calc(100% - 24px)}
+ #sun label{display:none}
+ #card{top:auto;bottom:76px;max-height:58%}
+ #card h3{font-size:20px}
+ #card .ph{aspect-ratio:auto;height:130px}
+ #ctl{top:8px;right:8px}
+}
+@media(prefers-reduced-motion:reduce){#status{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+ <header>
+  <h1>Boston</h1>
+  <p>Tourist map of Boston, Cambridge and the harbour · 2D and 3D</p>
+  <div id="tabs" role="tablist">
+   <button role="tab" aria-selected="true" data-t="explore">Explore</button>
+   <button role="tab" aria-selected="false" data-t="tours">Walking tours</button>
+   <button role="tab" aria-selected="false" data-t="layers">Layers</button>
+  </div>
+ </header>
+ <section class="pane" id="p-explore">
+  <input id="q" type="search" placeholder="Search sights, stations, art, neighbourhoods" autocomplete="off" aria-label="Search the map">
+  <ul id="res"></ul>
+  <div id="chips" aria-label="Show categories"></div>
+  <h2 id="lh">Places</h2>
+  <div class="list" id="plist"></div>
+ </section>
+ <section class="pane" id="p-tours" hidden>
+  <div id="tourlist"></div>
+  <div id="tourbox" hidden>
+   <button class="btn" id="tback">← All tours</button>
+   <h2 id="tname" style="font-size:22px;color:var(--ink);font-weight:800;margin:14px 0 2px"></h2>
+   <div id="tmeta" style="color:var(--mute);font-size:14px"></div>
+   <div class="bar"><button class="btn" id="tprev">Previous</button><button class="btn pri" id="tplay">Play tour</button><button class="btn" id="tnext">Next</button></div>
+   <ol class="steps" id="tsteps"></ol>
+  </div>
+  <h2>Day trips by train or ferry</h2>
+  <div class="list" style="font-size:14px;gap:8px">
+   <div><b>Salem</b> · witch-trial history and the Peabody Essex Museum. Commuter rail from North Station, about 30 min; seasonal ferry from Long Wharf.</div>
+   <div><b>Lexington & Concord</b> · where the Revolution's first shots were fired (19 April 1775), Minute Man National Historical Park and Walden Pond.</div>
+   <div><b>Boston Harbor Islands</b> · Spectacle and Georges Island (Fort Warren) by seasonal ferry from Long Wharf.</div>
+   <div><b>Provincetown, Cape Cod</b> · seasonal fast ferry from the waterfront, about 90 min.</div>
+  </div>
+ </section>
+ <section class="pane" id="p-layers" hidden>
+  <p><span class="live" id="livebadge">Connecting to live trains…</span></p>
+  <div class="lg" id="lg"></div>
+  <p class="note">Sources: buildings and heights from the Boston Planning Department (BPDA roofprints) and City of Cambridge GIS, elsewhere OpenStreetMap.
+  Aerial photos: MassGIS, spring 2025, 15 cm. Terrain: USGS 3DEP via AWS Terrain Tiles. Base map, trails and sights © OpenStreetMap contributors (Protomaps).
+  Live trains and arrival times: MBTA V3 API. Bike docks: Bluebikes station feed. Photos: Wikipedia / Wikimedia Commons, credited on each card.
+  Descriptions are a visitor's guide: check hours and tickets before you go.</p>
+ </section>
+</aside>
+<main id="map">
+ <div id="status">Loading map…</div>
+ <div id="ctl">
+  <div class="ctlrow"><div class="seg" role="group" aria-label="Ground"><button id="gmap" aria-pressed="false">Map</button><button id="gphoto" aria-pressed="true">Photo</button></div>
+  <div class="seg" role="group" aria-label="Map view"><button id="v2" aria-pressed="false">2D</button><button id="v3" aria-pressed="true">3D</button></div></div>
+  <button class="tool" id="orbit" aria-pressed="false">Orbit</button>
+  <button class="tool" id="mbtn" aria-pressed="false">Measure</button>
+  <button class="tool" id="share">Copy link</button>
+ </div>
+ <div id="sun"><label for="sunr">Sun</label><input id="sunr" type="range" min="300" max="1380" step="10" value="840" aria-label="Time of day"><span id="sunv"></span><button id="now">Now</button></div>
+ <div id="meas" hidden></div>
+ <article id="card" hidden aria-live="polite"></article>
+</main>
+</div>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js"></script>
+<script src="https://unpkg.com/@protomaps/basemaps@5.7.2/dist/basemaps.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url = p => new URL(p, document.baseURI).href;
+window.addEventListener('unhandledrejection', e => console.warn(e.reason));
+const status = (t, done) => { const s = $('#status'); s.textContent = t; s.classList.toggle('done', !!done) };
+const b64 = s => Uint8Array.fromBase64 ? Uint8Array.fromBase64(s) : Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- categories ---------- */
+const CAT = {
+ trail:   ['Freedom Trail', '#b3261e'],
+ history: ['History & architecture', '#8a5a2b'],
+ museum:  ['Museums', '#6a3d9a'],
+ park:    ['Parks & gardens', '#2e7d32'],
+ view:    ['Views & waterfront', '#0277bd'],
+ food:    ['Food & markets', '#e0731f'],
+ shop:    ['Shopping & squares', '#c2185b'],
+ culture: ['Music & theatre', '#ad1457'],
+ sport:   ['Sports', '#b8860b'],
+ campus:  ['Universities', '#7b1f2b'],
+ practical: ['Stations & visitor info', '#546e7a'],
+};
+const ICON = {
+ history: 'M5 2h2v20H5zM8 3h11l-3 4 3 4H8z',
+ museum: 'M12 2 2 7v2h20V7zM4 11h3v7H4zm6.5 0h3v7h-3zM17 11h3v7h-3zM2 20h20v2H2z',
+ park: 'M12 1 5 11h4l-5 7h7v5h2v-5h7l-5-7h4z',
+ view: 'M12 5C6 5 1.5 12 1.5 12S6 19 12 19s10.5-7 10.5-7S18 5 12 5zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+ food: 'M6 2h1.5v7H9V2h1.5v7H12V2h1.5v8a3 3 0 0 1-2.5 3v9H8.5v-9A3 3 0 0 1 6 10zm11 0c2 0 3 4 3 8h-2v12h-2V2z',
+ shop: 'M5 8h14l1 14H4zm4 0V6a3 3 0 0 1 6 0v2h-2V6a1 1 0 0 0-2 0v2z',
+ culture: 'M9 3v11.3A3.5 3.5 0 1 0 11 17.5V7h8V3z',
+ sport: 'M12 2l3 7h7l-5.6 4.4L18.6 21 12 16.6 5.4 21l2.2-7.6L2 9h7z',
+ campus: 'M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2V17l7 4 7-4v-3.8L12 17z',
+ practical: 'M11 10h2.5v8H11zm0-4h2.5v2.5H11z',
+};
+const KIND = {
+ food: [['restaurant','fast_food','cafe','bar','pub','ice_cream','bakery','biergarten','food_court'], '#e0731f', 'Food & drink'],
+ stay: [['hotel','hostel','guest_house','motel'], '#3b6fb6', 'Hotels'],
+ shop: [['clothes','books','gift','supermarket','convenience','department_store','mall','jewelry','shoes','marketplace','bookmaker','beauty','electronics'], '#c2185b', 'Shops'],
+ arts: [['museum','theatre','cinema','library','arts_centre','attraction','gallery','nightclub','music_venue'], '#6a3d9a', 'Culture'],
+ help: [['pharmacy','toilets','atm','post_office','drinking_water','information','hospital'], '#546e7a', 'Services'],
+};
+const LINEC = {Red:'#DA291C', Orange:'#ED8B00', Blue:'#003DA5', Green:'#00843D', Mattapan:'#DA291C', Silver:'#7C878E'};
+
+/* ---------- state ---------- */
+const S = {is3d: true, photo: true, night: false, cats: new Set(Object.keys(CAT)), vis: {}, tour: null, step: -1, sel: null, measure: false, mpts: []};
+const LAYERS = [
+ ['Getting around', [
+  ['live', 'Live trains (updates every 15 s)', 'c', '#2fbf71', true],
+  ['subway', 'Subway & light rail (the T)', 'line', '#DA291C', true],
+  ['silver', 'Silver Line bus rapid transit', 'line', '#7C878E', true],
+  ['rail', 'Commuter rail', 'line', '#80276C', false],
+  ['ferry', 'Harbour ferries', 'line', '#008EAA', true],
+  ['stations', 'Stations', 'c', '#ffffff', true],
+  ['bikes', 'Bluebikes docks', 'c', '#2a9d8f', false]]],
+ ['Walking & cycling', [
+  ['t-freedom', 'Freedom Trail', 'line', '#b3261e', true],
+  ['t-heritage', 'Black Heritage Trail', 'line', '#7a3e9d', true],
+  ['t-harbor', 'HarborWalk', 'line', '#0277bd', true],
+  ['t-bike', 'Bike paths', 'line', '#2a9d8f', false]]],
+ ['More detail', [
+  ['osm', 'Monuments, memorials & public art', 'c', '#8a5a2b', true],
+  ['pois', 'Restaurants, cafés, hotels & shops (zoom in)', 'c', '#e0731f', true],
+  ['hoods', 'Neighbourhood names', 'c', '#0c2340', true],
+  ['bld', 'Buildings with surveyed heights', 'c', '#c9b8a3', true]]],
+];
+for (const [, g] of LAYERS) for (const [id,,,, on] of g) S.vis[id] = on;
+
+/* ---------- tiles (PMTiles over HTTP range requests) ---------- */
+const PMP = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', PMP.tile);
+const TILES = {pm: url('tiles/boston.pmtiles'), bld: url('tiles/buildings.pmtiles')};
+for (const k in TILES) PMP.add(new pmtiles.PMTiles(TILES[k]));
+const MBTA = 'https://api-v3.mbta.com';
+const PHOTO = 'https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/{z}/{y}/{x}';
+let D;
+
+/* ---------- sun position (after suncalc) ---------- */
+const rad = Math.PI / 180, LAT = 42.355, LON = -71.06;
+function sunPos(date){
+  const d = date.valueOf() / 864e5 - 0.5 + 2440588 - 2451545;
+  const M = rad * (357.5291 + 0.98560028 * d), C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + rad * 102.9372 + Math.PI, e = rad * 23.4397;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L));
+  const H = rad * (280.16 + 360.9856235 * d) - (-LON * rad) - ra, phi = LAT * rad;
+  const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+  return {alt: alt / rad, az: (az / rad + 180) % 360};
+}
+function bostonParts(){
+  const f = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23', timeZoneName: 'shortOffset'});
+  const o = {}; for (const p of f.formatToParts(new Date())) o[p.type] = p.value;
+  const m = /GMT([+-]\d+)?(?::(\d+))?/.exec(o.timeZoneName) || [];
+  return {y: +o.year, mo: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, off: (+(m[1] || 0)) * 60 + Math.sign(+(m[1] || 0)) * (+(m[2] || 0))};
+}
+const BP = bostonParts();
+const atMinute = min => new Date(Date.UTC(BP.y, BP.mo - 1, BP.d, 0, min - BP.off));
+const fmtT = min => { const h = Math.floor(min / 60), m = min % 60; return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}` };
+
+/* ---------- style ---------- */
+const PAL = {
+ day: {background:'#e9e4da', earth:'#f1ece3', water:'#a9d3e8', park_a:'#cfe3bf', park_b:'#b6d79e', wood_a:'#c7dcb4', wood_b:'#a9cf93', pedestrian:'#ece7dc', pier:'#e4ddd0',
+       beach:'#f1e6c8', zoo:'#cfe3bf', aerodrome:'#e3e1dc', school:'#ece3d4', hospital:'#efe0de', industrial:'#e6e4e0', ocean_label:'#4e7fa3'},
+ night: {background:'#0b1119', earth:'#121a24', water:'#0a2236', park_a:'#132a20', park_b:'#163222', wood_a:'#132a20', wood_b:'#163222', pedestrian:'#18212c', pier:'#1b2531',
+       beach:'#1f2a2a', zoo:'#132a20', aerodrome:'#18202a', school:'#1a2230', hospital:'#1f1d26', industrial:'#161e28'},
+};
+function buildStyle(){
+  const n = S.night;
+  const fl = {...basemaps.namedFlavor(n ? 'dark' : 'light'), ...PAL[n ? 'night' : 'day']};
+  let base = basemaps.layers('pm', fl, {lang: 'en'}).filter(l => !['pois', 'roads_shields', 'buildings'].includes(l.id));
+  const ground = /^(earth|landcover|landuse_|water$|water_stream|water_river|roads_(?!labels|oneway))/;
+  if (S.photo) base = base.map(l => ground.test(l.id) ? {...l, layout: {...(l.layout || {}), visibility: 'none'}} : l);
+  base = base.map(l => { if (l.layout?.['icon-image']) { const {['icon-image']: _, ...rest} = l.layout; l = {...l, layout: rest} } return l });
+  const iLab = base.findIndex(l => l.id === 'address_label'), iBld = base.findIndex(l => l.id === 'roads_pier');
+  const v = id => S.vis[id] ? 'visible' : 'none';
+  const halo = n || S.photo ? '#0b1119' : '#ffffff', ink = n || S.photo ? '#f2f5f8' : '#13202e';
+  const bld2d = {id: 'bld2d', type: 'fill', source: 'bld', 'source-layer': 'b', minzoom: 13,
+    layout: {visibility: S.vis.bld && !S.is3d ? 'visible' : 'none'},
+    paint: {'fill-color': n ? '#222d3a' : '#ddd3c5', 'fill-outline-color': n ? '#2c3a4a' : '#b9ab98', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, S.photo ? .0 : 1]}};
+  const H = ['coalesce', ['get', 'h'], 9];
+  const bld3d = {id: 'bld3d', type: 'fill-extrusion', source: 'bld', 'source-layer': 'b', minzoom: 13,
+    layout: {visibility: S.vis.bld && S.is3d ? 'visible' : 'none'},
+    paint: {'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, H],
+      'fill-extrusion-base': ['coalesce', ['get', 'base'], 0],
+      'fill-extrusion-color': n
+        ? ['interpolate', ['linear'], H, 0, '#2a2f38', 40, '#323b4a', 120, '#3c4a60', 220, '#4b5d78']
+        : ['case',
+            ['>=', H, 45], ['interpolate', ['linear'], H, 45, '#c3ccd3', 120, '#a9bccc', 240, '#8eabc6'],
+            ['in', 'Residential', ['get', 'use']], ['match', ['%', ['round', ['*', H, 7]], 3], 0, '#c99d84', 1, '#d8b9a0', '#e3d3c0'],
+            ['in', 'Institutional', ['get', 'use']], '#ddd2bf',
+            ['in', 'Industrial', ['get', 'use']], '#cfcac2',
+            ['in', 'Commercial', ['get', 'use']], '#d9cfc2',
+            '#e2d8ca'],
+      'fill-extrusion-opacity': .96, 'fill-extrusion-vertical-gradient': true}};
+  const photo = {id: 'photo', type: 'raster', source: 'photo', paint: n ? {'raster-brightness-max': .38, 'raster-saturation': -.4, 'raster-contrast': .1} : {'raster-saturation': -.05}, layout: {visibility: S.photo ? 'visible' : 'none'}};
+  const hill = {id: 'hill', type: 'hillshade', source: 'dem2', layout: {visibility: S.photo ? 'none' : 'visible'}, paint: {'hillshade-exaggeration': .25, 'hillshade-shadow-color': n ? '#000' : '#6e6150', 'hillshade-highlight-color': n ? '#223' : '#fff'}};
+  const lineW = (a, b) => ['interpolate', ['exponential', 1.6], ['zoom'], 11, a, 17, b];
+  const mine = [
+   {id: 't-bike', type: 'line', source: 'trails', filter: ['==', ['get', 'kind'], 'bike'], layout: {visibility: v('t-bike'), 'line-cap': 'round'},
+    paint: {'line-color': '#2a9d8f', 'line-width': lineW(1.2, 4), 'line-dasharray': [2, 1.2]}},
+   {id: 't-harbor', type: 'line', source: 'trails', filter: ['==', ['get', 'name'], 'Boston HarborWalk'], layout: {visibility: v('t-harbor'), 'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': '#0277bd', 'line-width': lineW(1.2, 4.5), 'line-opacity': .8, 'line-dasharray': [1, 1.4]}},
+   {id: 't-heritage', type: 'line', source: 'trails', filter: ['==', ['get', 'name'], 'Black Heritage Trail'], layout: {visibility: v('t-heritage'), 'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': '#7a3e9d', 'line-width': lineW(1.5, 6)}},
+   {id: 't-freedom-c', type: 'line', source: 'trails', filter: ['==', ['get', 'name'], 'Freedom Trail'], layout: {visibility: v('t-freedom'), 'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': n ? '#4a1512' : '#f4d9c8', 'line-width': lineW(4, 13)}},
+   {id: 't-freedom', type: 'line', source: 'trails', filter: ['==', ['get', 'name'], 'Freedom Trail'], layout: {visibility: v('t-freedom'), 'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': '#c8102e', 'line-width': lineW(2, 6.5)}},
+   {id: 'rail', type: 'line', source: 'lines', filter: ['==', ['get', 'kind'], 'rail'], layout: {visibility: v('rail')},
+    paint: {'line-color': '#80276C', 'line-width': lineW(1.2, 3.5), 'line-dasharray': [3, 1.5]}},
+   {id: 'ferry', type: 'line', source: 'lines', filter: ['==', ['get', 'kind'], 'ferry'], layout: {visibility: v('ferry')},
+    paint: {'line-color': '#008EAA', 'line-width': lineW(1.2, 3), 'line-dasharray': [2, 2], 'line-opacity': .85}},
+   {id: 'silver', type: 'line', source: 'lines', filter: ['==', ['get', 'kind'], 'silver'], layout: {visibility: v('silver'), 'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': '#7C878E', 'line-width': lineW(1.5, 5)}},
+   {id: 'subway-c', type: 'line', source: 'lines', filter: ['==', ['get', 'kind'], 'subway'], layout: {visibility: v('subway'), 'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': halo, 'line-width': lineW(3.5, 10), 'line-opacity': .9}},
+   {id: 'subway', type: 'line', source: 'lines', filter: ['==', ['get', 'kind'], 'subway'], layout: {visibility: v('subway'), 'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': ['get', 'color'], 'line-width': lineW(2, 6)}},
+   {id: 'tourleg', type: 'line', source: 'tour', filter: ['==', ['geometry-type'], 'LineString'], layout: {'line-cap': 'round', 'line-join': 'round'},
+    paint: {'line-color': ['get', 'color'], 'line-width': lineW(2.5, 7), 'line-dasharray': [1.5, 1.2], 'line-opacity': .9}},
+   {id: 'meas-l', type: 'line', source: 'meas', filter: ['==', ['geometry-type'], 'LineString'], paint: {'line-color': '#e5a823', 'line-width': 3.5, 'line-dasharray': [2, 1]}},
+  ];
+  const labels = [
+   {id: 'hoods', type: 'symbol', source: 'hoods', minzoom: 12, maxzoom: 16, layout: {visibility: v('hoods'), 'text-field': ['upcase', ['get', 'name']], 'text-font': ['Noto Sans Medium'],
+     'text-size': ['interpolate', ['linear'], ['zoom'], 12, 11, 15, 15], 'text-letter-spacing': .18, 'text-max-width': 8, 'text-allow-overlap': false},
+    paint: {'text-color': n ? '#b9c7d8' : '#0c2340', 'text-opacity': .75, 'text-halo-color': halo, 'text-halo-width': 1.6}},
+   {id: 'bikes', type: 'circle', source: 'bikes', minzoom: 13, layout: {visibility: v('bikes')},
+    paint: {'circle-color': '#2a9d8f', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.5, 17, 6], 'circle-stroke-color': halo, 'circle-stroke-width': 1.2}},
+   {id: 'pois', type: 'circle', source: 'pm', 'source-layer': 'pois', minzoom: 16,
+    filter: ['in', ['get', 'kind'], ['literal', Object.values(KIND).flatMap(k => k[0])]], layout: {visibility: v('pois')},
+    paint: {'circle-color': ['match', ['get', 'kind'], ...Object.values(KIND).flatMap(([ks, c]) => [ks, c]), '#888'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 16, 3.5, 19, 7],
+     'circle-stroke-color': halo, 'circle-stroke-width': 1.2}},
+   {id: 'pois-l', type: 'symbol', source: 'pm', 'source-layer': 'pois', minzoom: 17,
+    filter: ['in', ['get', 'kind'], ['literal', Object.values(KIND).flatMap(k => k[0])]], layout: {visibility: v('pois'), 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']],
+     'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-offset': [0, .9], 'text-anchor': 'top', 'text-max-width': 8, 'text-optional': true},
+    paint: {'text-color': ['match', ['get', 'kind'], ...Object.values(KIND).flatMap(([ks, c]) => [ks, c]), '#888'], 'text-halo-color': halo, 'text-halo-width': 1.4}},
+   {id: 'osm', type: 'circle', source: 'osm', minzoom: 14.5, layout: {visibility: v('osm')},
+    paint: {'circle-color': ['match', ['get', 'k'], 'art', '#c2185b', 'memorial', '#8a5a2b', 'museum', '#6a3d9a', 'view', '#0277bd', '#8a5a2b'],
+     'circle-radius': ['interpolate', ['linear'], ['zoom'], 14.5, 2.5, 18, 6], 'circle-stroke-color': halo, 'circle-stroke-width': 1.5}},
+   {id: 'osm-l', type: 'symbol', source: 'osm', minzoom: 17, layout: {visibility: v('osm'), 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Italic'], 'text-size': 11.5,
+     'text-offset': [0, .9], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true},
+    paint: {'text-color': n ? '#d9c3a5' : '#6b4520', 'text-halo-color': halo, 'text-halo-width': 1.4}},
+   {id: 'stations', type: 'circle', source: 'stations', filter: ['match', ['get', 'kind'], ['subway', 'silver'], true, false], minzoom: 11.5, layout: {visibility: v('stations')},
+    paint: {'circle-color': '#fff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11.5, ['match', ['get', 'kind'], 'silver', 1.5, 2.5], 16, ['match', ['get', 'kind'], 'silver', 4.5, 7]],
+     'circle-stroke-color': ['match', ['get', 'lines'], 'Red', '#DA291C', 'Green,Mattapan', '#00843D', 'Orange', '#ED8B00', 'Blue', '#003DA5', 'Green', '#00843D', 'Mattapan', '#DA291C', 'Silver', '#7C878E', '#13202e'],
+     'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 11.5, 1.5, 16, 3.5]}},
+   {id: 'stations-r', type: 'circle', source: 'stations', filter: ['==', ['get', 'kind'], 'rail'], minzoom: 11.5, layout: {visibility: v('rail')},
+    paint: {'circle-color': '#fff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11.5, 2, 16, 5.5], 'circle-stroke-color': '#80276C', 'circle-stroke-width': 2}},
+   {id: 'stations-l', type: 'symbol', source: 'stations', minzoom: 14, filter: ['any', ['!=', ['get', 'kind'], 'silver'], ['>=', ['zoom'], 16.5]], layout: {visibility: v('stations'), 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'],
+     'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 9},
+    paint: {'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.8}},
+   {id: 'sel', type: 'circle', source: 'selp', paint: {'circle-radius': 22, 'circle-color': '#e5a823', 'circle-opacity': .35, 'circle-stroke-color': '#e5a823', 'circle-stroke-width': 3}},
+   {id: 'tourstop', type: 'circle', source: 'tour', filter: ['==', ['geometry-type'], 'Point'],
+    paint: {'circle-radius': 13, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5}},
+   {id: 'tourstop-n', type: 'symbol', source: 'tour', filter: ['==', ['geometry-type'], 'Point'],
+    layout: {'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Medium'], 'text-size': 13, 'text-allow-overlap': true, 'text-ignore-placement': true},
+    paint: {'text-color': '#fff'}},
+   {id: 'places', type: 'symbol', source: 'places', filter: placeFilter(),
+    layout: {'icon-image': ['case', ['has', 'ft'], ['concat', 'ft-', ['to-string', ['get', 'ft']]], ['concat', 'cat-', ['get', 'cat']]],
+     'icon-size': ['interpolate', ['linear'], ['zoom'], 11, .62, 15, .9, 18, 1.05], 'icon-allow-overlap': true, 'symbol-sort-key': ['case', ['has', 'ft'], 0, 1],
+     'text-field': ['step', ['zoom'], '', 14.2, ['get', 'name']], 'text-font': ['Noto Sans Medium'], 'text-size': 12.5, 'text-max-width': 9,
+     'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 1.25, 'text-optional': true, 'text-justify': 'auto'},
+    paint: {'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 2}},
+   {id: 'veh', type: 'symbol', source: 'veh', layout: {visibility: v('live'), 'icon-image': ['concat', 'veh-', ['get', 'line']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, .55, 16, 1],
+     'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true}},
+   {id: 'meas-p', type: 'circle', source: 'meas', filter: ['==', ['geometry-type'], 'Point'], paint: {'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': '#e5a823', 'circle-stroke-width': 3}},
+  ];
+  const iFirst = base.findIndex(l => l.id === 'earth') + 1;
+  const layers = [...base.slice(0, iFirst), photo, hill, ...base.slice(iFirst, iBld), bld2d, ...base.slice(iBld, iLab), bld3d, ...mine, ...base.slice(iLab), ...labels];
+  const gj = d => ({type: 'geojson', data: d});
+  return {version: 8, glyphs: url('fonts/') + '{fontstack}/{range}.pbf',
+    sources: {pm: {type: 'vector', url: 'pmtiles://' + TILES.pm, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>'},
+      bld: {type: 'vector', url: 'pmtiles://' + TILES.bld, attribution: 'Buildings: BPDA, City of Cambridge'},
+      photo: {type: 'raster', tiles: [PHOTO], tileSize: 256, maxzoom: 20, bounds: [-73.6, 41.2, -69.8, 42.9], attribution: 'Imagery: MassGIS 2025'},
+      dem: {type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Terrain: USGS 3DEP / AWS'},
+      dem2: {type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14},
+      veh: gj(vehFC()),
+      lines: gj(D.lines), stations: gj(D.stations), trails: gj(D.trails), bikes: gj(D.bikes), osm: gj(D.osm), places: gj(D.places), hoods: gj(D.hoods),
+      tour: gj(tourFC()), meas: gj(measFC()), selp: gj(selFC())},
+    ...(S.is3d ? {terrain: {source: 'dem', exaggeration: 1}} : {}),
+    layers};
+}
+const placeFilter = () => ['in', ['get', 'cat'], ['literal', [...S.cats]]];
+
+/* ---------- icons drawn in-page ---------- */
+function makeIcons(map){
+  const px = 2, R = 15, sz = (R + 3) * 2;
+  const add = (name, color, draw) => {
+    if (map.hasImage(name)) return;
+    const c = document.createElement('canvas'); c.width = c.height = sz * px; const g = c.getContext('2d'); g.scale(px, px);
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+    g.beginPath(); g.arc(sz / 2, sz / 2, R, 0, 7); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+    g.beginPath(); g.arc(sz / 2, sz / 2, R - 2.2, 0, 7); g.fillStyle = color; g.fill();
+    g.fillStyle = '#fff'; draw(g);
+    map.addImage(name, g.getImageData(0, 0, sz * px, sz * px), {pixelRatio: px});
+  };
+  for (const k in ICON) add('cat-' + k, CAT[k][1], g => { g.save(); g.translate(sz / 2 - 8.4, sz / 2 - 8.4); g.scale(.7, .7); g.fill(new Path2D(ICON[k])); g.restore() });
+  add('cat-trail', CAT.trail[1], g => { g.font = '800 13px "Libre Franklin",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', sz / 2, sz / 2 + 1) });
+  for (const [l, c] of Object.entries(LINEC)) {
+    const name = 'veh-' + l; if (map.hasImage(name)) continue;
+    const z = 40, cv = document.createElement('canvas'); cv.width = cv.height = z * 2; const g = cv.getContext('2d'); g.scale(2, 2);
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 4;
+    g.beginPath(); g.moveTo(20, 2); g.lineTo(31, 16); g.lineTo(9, 16); g.closePath(); g.fillStyle = '#fff'; g.fill();
+    g.beginPath(); g.arc(20, 22, 11, 0, 7); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+    g.beginPath(); g.moveTo(20, 5); g.lineTo(28, 15.5); g.lineTo(12, 15.5); g.closePath(); g.fillStyle = c; g.fill();
+    g.beginPath(); g.arc(20, 22, 8.5, 0, 7); g.fillStyle = c; g.fill();
+    g.fillStyle = '#fff'; g.font = '800 10px "Libre Franklin",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l === 'Mattapan' ? 'M' : 'T', 20, 22.5);
+    map.addImage(name, g.getImageData(0, 0, z * 2, z * 2), {pixelRatio: 2});
+  }
+  for (let i = 1; i <= 16; i++) add('ft-' + i, CAT.trail[1], g => { g.font = `800 ${i > 9 ? 12.5 : 14}px "Libre Franklin",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i, sz / 2, sz / 2 + 1) });
+}
+
+/* ---------- geometry helpers ---------- */
+const hav = (a, b) => { const k = Math.cos(a[1] * rad); return Math.hypot((a[0] - b[0]) * 111320 * k, (a[1] - b[1]) * 111320) };
+const fmtD = m => m < 300 ? `${Math.round(m * 3.281 / 10) * 10} ft` : `${(m / 1609.34).toFixed(m < 3000 ? 2 : 1)} mi (${(m / 1000).toFixed(m < 3000 ? 2 : 1)} km)`;
+const walkMin = m => Math.max(1, Math.round(m * 1.3 / 80));
+const FC = f => ({type: 'FeatureCollection', features: f});
+function tourFC(){
+  if (!S.tour) return FC([]);
+  const t = S.tour, pts = t.stops.map(i => D.places.features[i].geometry.coordinates), f = [];
+  if (!t.line) f.push({type: 'Feature', properties: {color: t.color}, geometry: {type: 'LineString', coordinates: pts}});
+  if (t.id !== 'freedom') pts.forEach((c, k) => f.push({type: 'Feature', properties: {n: k + 1, color: t.color}, geometry: {type: 'Point', coordinates: c}}));
+  return FC(f);
+}
+function measFC(){
+  const p = S.mpts; return FC([...(p.length > 1 ? [{type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: p}}] : []),
+    ...p.map(c => ({type: 'Feature', properties: {}, geometry: {type: 'Point', coordinates: c}}))]);
+}
+const selFC = () => FC(S.sel ? [{type: 'Feature', properties: {}, geometry: {type: 'Point', coordinates: S.sel}}] : []);
+
+/* ---------- start ---------- */
+let map;
+(async () => {
+ try {
+  status('Loading map…');
+  D = await fetch(url('data/layers.json')).then(r => r.json());
+  const sp = sunPos(atMinute(+$('#sunr').value)); S.night = sp.alt < -4;
+  map = new maplibregl.Map({container: 'map', style: buildStyle(), center: [-71.0605, 42.3575], zoom: 14.6, pitch: 58, bearing: -28,
+    maxBounds: [[-71.32, 42.22], [-70.83, 42.48]], minZoom: 11, maxZoom: 19.5, maxPitch: 75, attributionControl: {compact: true}, canvasContextAttributes: {antialias: true}});
+  map.addControl(new maplibregl.NavigationControl({visualizePitch: true}), 'bottom-right');
+  map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true}, trackUserLocation: true, showUserHeading: true}), 'bottom-right');
+  map.addControl(new maplibregl.ScaleControl({unit: 'imperial'}), 'bottom-right');
+  map.on('styleimagemissing', () => {});
+  map.on('style.load', () => { makeIcons(map); applySun() });
+  map.on('styledata', () => { try { makeIcons(map) } catch {} });
+  map.on('load', () => { document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'); status('Ready', true); setTimeout(() => status('', true), 10); routeHash(); startLive() });
+  map.on('idle', () => status('', true));
+  map.on('error', e => console.warn(e.error?.message || e));
+  window.__map = map; window.__test = {showFeature, D: () => D};
+  wire();
+  addEventListener('hashchange', routeHash);
+ } catch (e) { status('Could not load the map: ' + e.message); console.error(e) }
+})();
+
+/* ---------- sun & lighting ---------- */
+function applySun(){
+  const min = +$('#sunr').value, sp = sunPos(atMinute(min));
+  $('#sunv').textContent = `${fmtT(min)} · ${sp.alt > 0 ? 'sun ' + Math.round(sp.alt) + '° high' : sp.alt > -6 ? 'twilight' : 'night'}`;
+  const night = sp.alt < -4;
+  if (night !== S.night) { S.night = night; restyle(); return }
+  const a = Math.max(sp.alt, -6), warm = Math.max(0, Math.min(1, 1 - a / 25));
+  const mix = (x, y, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(x.substr(i + 1, 2), 16) * (1 - t) + parseInt(y.substr(i + 1, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  map.setLight({anchor: 'map', position: [1.4, sp.az, Math.min(88, Math.max(20, 90 - a))],
+    color: night ? '#a8b8d8' : mix('#ffffff', '#ffb36b', warm), intensity: night ? .25 : .32 + .2 * Math.min(1, a / 40)});
+  map.setSky(night
+    ? {'sky-color': '#071021', 'horizon-color': '#1b2a45', 'fog-color': '#0b1119', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .8}
+    : {'sky-color': mix('#7fb4e6', '#41557e', warm * .7), 'horizon-color': mix('#dcebf6', '#ffb27a', warm), 'fog-color': mix('#eef3f6', '#f6d6bc', warm),
+       'sky-horizon-blend': .55, 'horizon-fog-blend': .6, 'fog-ground-blend': .85});
+}
+
+/* ---------- UI wiring ---------- */
+function setVis(id, on){
+  S.vis[id] = on; const vis = on ? 'visible' : 'none';
+  const ids = {subway: ['subway', 'subway-c'], rail: ['rail', 'stations-r'], 't-freedom': ['t-freedom', 't-freedom-c'], osm: ['osm', 'osm-l'], pois: ['pois', 'pois-l'], stations: ['stations', 'stations-l'],
+    bld: [S.is3d ? 'bld3d' : 'bld2d']}[id] || [id];
+  ids.forEach(l => map.getLayer(l) && map.setLayoutProperty(l, 'visibility', vis));
+  if (id === 'live' && on) { lastPoll = -1e9; pollLive() }
+}
+function setView(three){
+  S.is3d = three; $('#v3').setAttribute('aria-pressed', three); $('#v2').setAttribute('aria-pressed', !three);
+  map.setLayoutProperty('bld3d', 'visibility', three && S.vis.bld ? 'visible' : 'none');
+  map.setLayoutProperty('bld2d', 'visibility', !three && S.vis.bld ? 'visible' : 'none');
+  map.setTerrain(three ? {source: 'dem', exaggeration: 1} : null);
+  map.easeTo({pitch: three ? 58 : 0, bearing: three ? (map.getBearing() || -28) : 0, duration: reduce ? 0 : 1200});
+  if (!three) stopOrbit();
+}
+let orbitOn = false;
+function orbit(){ if (!orbitOn) return; map.setBearing(map.getBearing() + .12); requestAnimationFrame(orbit) }
+function stopOrbit(){ orbitOn = false; $('#orbit').setAttribute('aria-pressed', false) }
+
+function wire(){
+  $('#v2').onclick = () => setView(false); $('#v3').onclick = () => setView(true);
+  $('#orbit').onclick = () => { if (orbitOn) return stopOrbit(); if (!S.is3d) setView(true); orbitOn = true; $('#orbit').setAttribute('aria-pressed', true); orbit() };
+  for (const ev of ['mousedown', 'touchstart', 'wheel']) map.getCanvas().addEventListener(ev, stopOrbit, {passive: true});
+  $('#sunr').oninput = applySun;
+  const ground = p => { S.photo = p; $('#gphoto').setAttribute('aria-pressed', p); $('#gmap').setAttribute('aria-pressed', !p); restyle() };
+  $('#gphoto').onclick = () => ground(true); $('#gmap').onclick = () => ground(false);
+  $('#share').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('#share').textContent = 'Link copied' } catch { $('#share').textContent = 'Copy from address bar' } setTimeout(() => $('#share').textContent = 'Copy link', 2000) };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pollLive() });
+  $('#now').onclick = () => { const b = bostonParts(); $('#sunr').value = Math.min(1380, Math.max(300, b.h * 60 + b.mi)); applySun() };
+  $('#mbtn').onclick = () => { S.measure = !S.measure; $('#mbtn').setAttribute('aria-pressed', S.measure); S.mpts = []; updMeas(); map.getCanvas().style.cursor = S.measure ? 'crosshair' : '' };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.measure) $('#mbtn').click(); else closeCard() } });
+
+  // tabs
+  for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => {
+    document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+    document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.t);
+  };
+  // chips
+  $('#chips').innerHTML = Object.entries(CAT).map(([k, [n, c]]) => `<button class="chip" aria-pressed="true" data-k="${k}"><i style="background:${c}"></i>${n}</button>`).join('');
+  $('#chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
+    const k = b.dataset.k; S.cats.has(k) ? S.cats.delete(k) : S.cats.add(k); b.setAttribute('aria-pressed', S.cats.has(k));
+    map.setFilter('places', placeFilter()); renderList() };
+  renderList();
+  // layers panel
+  $('#lg').innerHTML = LAYERS.map(([g, ls]) => `<h2>${g}</h2>` + ls.map(([id, n, t, c]) =>
+    `<label><input type="checkbox" data-id="${id}" ${S.vis[id] ? 'checked' : ''}><span class="sw ${t === 'c' ? 'c' : ''}" style="background:${c};${c === '#ffffff' ? 'border:2px solid #13202e' : ''}"></span>${n}</label>`).join('')).join('');
+  $('#lg').onchange = e => setVis(e.target.dataset.id, e.target.checked);
+  // tours
+  $('#tourlist').innerHTML = D.tours.map((t, i) => `<button class="tour" data-i="${i}"><b><i style="background:${t.color}"></i>${esc(t.name)}</b><p>${esc(t.blurb)}</p>
+    <div class="m">${t.stops.length} stops · about ${(t.km / 1.609).toFixed(1)} mi (${t.km} km) · ${esc(t.hrs)}</div></button>`).join('');
+  $('#tourlist').onclick = e => { const b = e.target.closest('.tour'); if (b) startTour(D.tours[+b.dataset.i]) };
+  $('#tback').onclick = endTour;
+  $('#tprev').onclick = () => goStep(S.step - 1); $('#tnext').onclick = () => goStep(S.step + 1);
+  $('#tplay').onclick = () => playing ? stopPlay() : play();
+  $('#tsteps').onclick = e => { const b = e.target.closest('button'); if (b) { stopPlay(); goStep(+b.dataset.k) } };
+  // search
+  $('#q').oninput = search; $('#q').onkeydown = e => { if (e.key === 'Enter') $('#res button')?.click() };
+  $('#res').onclick = e => { const b = e.target.closest('button'); if (!b) return; const r = RES[+b.dataset.i]; $('#res').innerHTML = ''; $('#q').value = r.name; r.go() };
+  $('#plist').onclick = e => { const b = e.target.closest('button.it'); if (b) openPlace(+b.dataset.id, true) };
+  $('#card').onclick = e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'x') closeCard();
+    if (b.dataset.act === 'go') openPlace(+b.dataset.id, true);
+  };
+  // map clicks
+  const CL = ['places', 'veh', 'tourstop', 'stations', 'stations-r', 'osm', 'pois', 'bikes', 'hoods', 't-freedom', 't-heritage', 't-harbor', 'subway', 'silver', 'ferry', 'rail', 't-bike', 'bld3d', 'bld2d'];
+  map.on('click', e => {
+    if (S.measure) { S.mpts.push([e.lngLat.lng, e.lngLat.lat]); updMeas(); return }
+    const bb = [[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]];
+    const f = map.queryRenderedFeatures(bb, {layers: CL.filter(l => map.getLayer(l))})[0];
+    if (!f) return closeCard();
+    showFeature(f, e.lngLat);
+  });
+  map.on('mousemove', e => { if (S.measure) return; const f = map.queryRenderedFeatures(e.point, {layers: CL.filter(l => map.getLayer(l))}); map.getCanvas().style.cursor = f.length ? 'pointer' : '' });
+}
+
+/* ---------- lists & search ---------- */
+const plc = () => D.places.features;
+function dotFor(p){ const c = CAT[p.cat][1]; return `<span class="dot" style="background:${c}">${p.ft ? p.ft : ''}</span>` }
+function renderList(){
+  const ps = plc().map(f => f.properties).filter(p => S.cats.has(p.cat))
+    .sort((a, b) => (a.ft || 99) - (b.ft || 99) || Object.keys(CAT).indexOf(a.cat) - Object.keys(CAT).indexOf(b.cat) || a.name.localeCompare(b.name));
+  $('#lh').textContent = `${ps.length} places`;
+  $('#plist').innerHTML = ps.map(p => `<button class="it" data-id="${p.id}">${dotFor(p)}<span><b>${esc(p.name)}</b><small>${esc(CAT[p.cat][0])}${p.ft ? ' · stop ' + p.ft + ' of 16' : ''}</small></span></button>`).join('');
+}
+let RES = [];
+function search(){
+  const q = $('#q').value.trim().toLowerCase(); if (q.length < 2) { $('#res').innerHTML = ''; return }
+  const words = q.split(/\s+/), hit = s => words.every(w => s.toLowerCase().includes(w));
+  RES = [
+   ...plc().filter(f => hit(f.properties.name + ' ' + f.properties.desc)).sort((a, b) => hit(b.properties.name) - hit(a.properties.name)).map(f => ({name: f.properties.name, sub: CAT[f.properties.cat][0], c: CAT[f.properties.cat][1], go: () => openPlace(f.properties.id, true)})),
+   ...D.hoods.features.filter(f => hit(f.properties.name)).map(f => ({name: f.properties.name, sub: 'Neighbourhood', c: '#0c2340', go: () => { fly(f.geometry.coordinates, 15); showFeature({layer: {id: 'hoods'}, properties: f.properties, geometry: f.geometry}) }})),
+   ...D.stations.features.filter(f => hit(f.properties.name + ' station')).map(f => ({name: f.properties.name, sub: (f.properties.lines || 'Commuter rail') + ' station', c: LINEC[f.properties.lines.split(',')[0]] || '#80276C', go: () => { fly(f.geometry.coordinates, 16.5); showFeature({layer: {id: 'stations'}, properties: f.properties, geometry: f.geometry}) }})),
+   ...D.osm.features.filter(f => hit(f.properties.name)).map(f => ({name: f.properties.name, sub: {art: 'Public art', memorial: 'Memorial', museum: 'Museum / gallery', view: 'Viewpoint'}[f.properties.k] || 'Historic site', c: '#8a5a2b', go: () => { fly(f.geometry.coordinates, 17.5); showFeature({layer: {id: 'osm'}, properties: f.properties, geometry: f.geometry}) }})),
+  ].slice(0, 14);
+  $('#res').innerHTML = RES.length ? RES.map((r, i) => `<li><button data-i="${i}" class="it"><span class="dot" style="background:${r.c}"></span><span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></button></li>`).join('')
+    : '<li style="color:var(--mute);padding:8px 4px">No matches</li>';
+}
+
+/* ---------- cards ---------- */
+function fly(c, z){ stopOrbit(); map.flyTo({center: c, zoom: z ?? Math.max(map.getZoom(), 16.4), pitch: S.is3d ? 60 : 0, bearing: S.is3d ? map.getBearing() : 0, duration: reduce ? 0 : 1600, essential: true, padding: padd()}) }
+const padd = () => innerWidth > 760 ? {left: 400, top: 0, right: 0, bottom: 0} : {top: 40, left: 0, right: 0, bottom: Math.round($('#map').clientHeight * .62)};
+function select(c){ S.sel = c; map.getSource('selp')?.setData(selFC()) }
+function closeCard(){ $('#card').hidden = true; select(null); setHash('') }
+function nearest(c, feats, n, filt = () => true){ return feats.filter(filt).map(f => [hav(c, f.geometry.coordinates), f]).sort((a, b) => a[0] - b[0]).slice(0, n) }
+function lineBadges(ls){ return (ls || '').split(',').filter(Boolean).map(l => `<span class="ln" style="background:${LINEC[l]}">${l}</span>`).join('') }
+function card(color, kicker, title, body){
+  $('#card').innerHTML = `<div class="hd" style="background:${color}"><small>${esc(kicker)}</small><h3>${esc(title)}</h3><button class="x" data-act="x" aria-label="Close">×</button></div><div class="bd">${body}</div>`;
+  $('#card').hidden = false; $('#card').scrollTop = 0;
+}
+function gmaps(c, name){ return `https://www.google.com/maps/dir/?api=1&destination=${c[1]},${c[0]}&travelmode=walking` }
+function openPlace(id, flyto){
+  const f = plc()[id], p = f.properties, c = f.geometry.coordinates;
+  if (flyto) fly(c);
+  select(c); setHash('p-' + id);
+  const st = nearest(c, D.stations.features, 1, s => s.properties.kind === 'subway')[0];
+  const bk = nearest(c, D.bikes.features, 1)[0];
+  const nb = nearest(c, plc(), 4, g => g.properties.id !== id).filter(([d]) => d < 1500);
+  const ft = p.ft ? `<p><b>Freedom Trail stop ${p.ft} of 16.</b> ${p.ft < 16 ? `Next: <button data-act="go" data-id="${plc().find(g => g.properties.ft === p.ft + 1).properties.id}" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline">${esc(plc().find(g => g.properties.ft === p.ft + 1).properties.name)}</button>` : 'The end of the trail.'}</p>` : '';
+  card(CAT[p.cat][1], CAT[p.cat][0], p.name, `${p.img ? `<img class="ph" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" style="margin:-12px -16px 0;width:calc(100% + 32px);max-width:none"><span class="cr" style="margin:0 -16px 10px">Photo: <a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.credit)}</a></span>` : ''}${ft}<p>${esc(p.desc)}</p><div class="tip"><b>Visitor tip</b>${esc(p.tip)}</div>
+   <div class="meta">${st ? `<div><span>Nearest T:</span> ${esc(st[1].properties.name)} ${lineBadges(st[1].properties.lines)} · ${walkMin(st[0])} min walk</div>` : ''}
+   ${bk ? `<div><span>Bluebikes:</span> ${esc(bk[1].properties.name)} · ${walkMin(bk[0])} min walk</div>` : ''}</div>
+   ${nb.length ? `<div class="near"><b>Nearby</b><br>${nb.map(([d, g]) => `<button data-act="go" data-id="${g.properties.id}">${esc(g.properties.name)}</button> <small style="color:var(--mute)">${walkMin(d)} min</small>`).join('<br>')}</div>` : ''}
+   <div class="acts"><a class="btn" href="${gmaps(c)}" target="_blank" rel="noopener">Walking directions</a>${p.web && /^https?:/.test(p.web) ? `<a class="btn" href="${esc(p.web)}" target="_blank" rel="noopener">Website</a>` : ''}
+   ${p.wiki ? `<a class="btn" href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipedia</a>` : ''}</div>`);
+}
+function showFeature(f, ll){
+  const id = f.layer.id, p = f.properties, c = f.geometry.type === 'Point' ? f.geometry.coordinates : [ll.lng, ll.lat];
+  if (id === 'places') return openPlace(p.id);
+  if (id === 'tourstop') { const i = S.tour.stops[p.n - 1]; stopPlay(); goStep(p.n - 1); return }
+  select(c);
+  if (id.startsWith('stations')) return stationCard(p, c);
+  if (id === 'veh') return vehCard(p);
+  if (id === 'bld3d' || id === 'bld2d') {
+    const ft = p.h * 3.281, fl = Math.max(1, Math.round(p.h / 3.4));
+    return card('#5b4a3a', p.src === 'OpenStreetMap' ? 'Building · OpenStreetMap' : 'Building · ' + p.src, p.name || p.addr || 'Building',
+      `<div class="meta">${p.addr && p.name ? `<div><span>Address:</span> ${esc(p.addr)}</div>` : ''}${p.use ? `<div><span>Use:</span> ${esc(p.use)}</div>` : ''}
+       <div><span>Height:</span> ${Math.round(ft)} ft (${Math.round(p.h)} m), about ${fl} floor${fl > 1 ? 's' : ''}</div>${p.nb ? `<div><span>Neighbourhood:</span> ${esc(p.nb)}</div>` : ''}</div>
+       <p style="color:var(--mute);font-size:13px">${p.src === 'OpenStreetMap' ? 'Height from OpenStreetMap where tagged, otherwise estimated.' : 'Roof height from the city\'s survey data.'}</p>`);
+  }
+  if (id === 'osm') {
+    const k = {art: 'Public art', memorial: 'Memorial', museum: 'Museum / gallery', view: 'Viewpoint', sight: 'Attraction'}[p.k] || 'Historic site';
+    const rows = [['Artist', p.artist_name], ['Date', p.start_date], ['Type', p.artwork_type || p.memorial], ['Hours', p.opening_hours], ['Inscription', p.inscription], ['About', p.description]].filter(r => r[1]);
+    const wiki = p.wikipedia && /^(\w+):(.+)$/.exec(p.wikipedia);
+    return card('#8a5a2b', k + ' · OpenStreetMap', p.name, `${rows.length ? `<div class="meta">${rows.map(([a, b]) => `<div><span>${a}:</span> ${esc(b)}</div>`).join('')}</div>` : '<p style="color:var(--mute)">No further details in OpenStreetMap.</p>'}
+      <div class="acts">${p.website && /^https?:/.test(p.website) ? `<a class="btn" href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ''}${wiki ? `<a class="btn" href="https://${esc(wiki[1])}.wikipedia.org/wiki/${encodeURIComponent(wiki[2])}" target="_blank" rel="noopener">Wikipedia</a>` : ''}<a class="btn" href="${gmaps(c)}" target="_blank" rel="noopener">Walking directions</a></div>`);
+  }
+  if (id === 'pois') {
+    const g = Object.values(KIND).find(k => k[0].includes(p.kind));
+    return card(g ? g[1] : '#546e7a', (g ? g[2] : 'Place') + ' · ' + String(p.kind).replace(/_/g, ' '), p['name:en'] || p.name || 'Unnamed',
+      `<div class="acts"><a class="btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.name || '') + ' Boston')}" target="_blank" rel="noopener">Look up reviews & hours</a><a class="btn" href="${gmaps(c)}" target="_blank" rel="noopener">Walking directions</a></div>`);
+  }
+  if (id === 'bikes') return card('#2a9d8f', 'Bluebikes dock', p.name, `<p>${p.cap ? p.cap + ' docks. ' : ''}Unlock a bike with the Bluebikes app or at the kiosk; single rides and day passes are available.</p>`);
+  if (id === 'hoods') return card('#0c2340', 'Neighbourhood', p.name, `<p>${esc(p.desc)}</p>`);
+  if (id.startsWith('t-')) {
+    const info = {'Freedom Trail': 'A 2.5-mile (4 km) red-brick line linking 16 Revolutionary sites from Boston Common to Bunker Hill.',
+      'Black Heritage Trail': 'National Park Service walk through Beacon Hill\'s 19th-century free Black community.',
+      'Boston HarborWalk': 'A public walkway along about 43 miles of Boston\'s waterfront, from Charlestown to Dorchester.'}[p.name] || 'Off-street path for walking and cycling.';
+    return card(p.color, p.kind === 'bike' ? 'Bike path' : 'Walking trail', p.name, `<p>${info}</p>${p.name === 'Freedom Trail' ? '<button class="btn pri" data-act="go" data-id="0">Start at stop 1</button>' : ''}`);
+  }
+  if (['subway', 'silver', 'ferry', 'rail'].includes(id)) return card(p.color, {subway: 'MBTA subway', silver: 'Bus rapid transit', ferry: 'MBTA ferry', rail: 'MBTA commuter rail'}[id], p.name,
+    `<p>${{subway: 'Trains run about every 5 to 15 minutes from early morning to around half past midnight.', silver: 'SL1 links South Station and the Seaport with every Logan Airport terminal.', ferry: 'Harbour ferries leave from Long Wharf and Rowes Wharf: a cheap way to see the skyline from the water.', rail: 'Commuter trains run from North and South Stations to the suburbs and day-trip towns.'}[id]}</p>`);
+}
+
+/* ---------- tours ---------- */
+let playing = 0;
+function startTour(t){
+  S.tour = t; S.step = -1; setHash('tour-' + t.id);
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.t === 'tours'));
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'p-tours');
+  $('#tourlist').hidden = true; $('#tourbox').hidden = false;
+  $('#tname').textContent = t.name; $('#tmeta').textContent = `${t.stops.length} stops · about ${(t.km / 1.609).toFixed(1)} mi (${t.km} km) · ${t.hrs}`;
+  $('#tsteps').innerHTML = t.stops.map((i, k) => { const p = plc()[i].properties, nx = t.stops[k + 1];
+    const leg = nx != null ? walkMin(hav(plc()[i].geometry.coordinates, plc()[nx].geometry.coordinates)) : 0;
+    return `<li><button data-k="${k}"><span class="dot" style="background:${t.color}">${k + 1}</span><span><b>${esc(p.name)}</b>${nx != null ? `<br><small>then about ${leg} min walk</small>` : ''}</span></button></li>` }).join('');
+  const lid = {freedom: 't-freedom', heritage: 't-heritage'}[t.id]; if (lid && !S.vis[lid]) { setVis(lid, true); document.querySelector(`#lg input[data-id="${lid}"]`).checked = true }
+  map.getSource('tour').setData(tourFC());
+  const pts = t.stops.map(i => plc()[i].geometry.coordinates), b = new maplibregl.LngLatBounds(pts[0], pts[0]); pts.forEach(p => b.extend(p));
+  stopOrbit(); map.fitBounds(b, {padding: innerWidth > 760 ? {left: 440, top: 80, right: 80, bottom: 120} : 50, pitch: S.is3d ? 45 : 0, duration: reduce ? 0 : 1500});
+}
+function endTour(){ stopPlay(); S.tour = null; $('#tourlist').hidden = false; $('#tourbox').hidden = true; map.getSource('tour').setData(tourFC()); closeCard() }
+function goStep(k){
+  const t = S.tour; if (!t) return; k = Math.max(0, Math.min(t.stops.length - 1, k)); S.step = k;
+  document.querySelectorAll('#tsteps li').forEach((li, i) => li.classList.toggle('on', i === k));
+  document.querySelectorAll('#tsteps li')[k]?.scrollIntoView({block: 'nearest'});
+  const f = plc()[t.stops[k]], c = f.geometry.coordinates;
+  stopOrbit(); setTimeout(() => setHash('tour-' + t.id), 0);
+  const prev = k > 0 ? plc()[t.stops[k - 1]].geometry.coordinates : null;
+  const brg = prev && S.is3d ? Math.atan2((c[0] - prev[0]) * Math.cos(c[1] * rad), c[1] - prev[1]) / rad : map.getBearing();
+  map.flyTo({center: c, zoom: 17, pitch: S.is3d ? 62 : 0, bearing: S.is3d ? brg : 0, duration: reduce ? 0 : 2200, essential: true, padding: padd()});
+  openPlace(f.properties.id, false);
+}
+function play(){ playing = 1; $('#tplay').textContent = 'Pause'; const tick = () => { if (!playing) return; if (S.step >= S.tour.stops.length - 1) return stopPlay(); goStep(S.step + 1); playing = setTimeout(tick, 6500) }; tick() }
+function stopPlay(){ if (playing && playing !== 1) clearTimeout(playing); playing = 0; $('#tplay').textContent = 'Play tour' }
+
+/* ---------- measure ---------- */
+function updMeas(){
+  map.getSource('meas').setData(measFC());
+  const p = S.mpts; let m = 0; for (let i = 1; i < p.length; i++) m += hav(p[i - 1], p[i]);
+  $('#meas').hidden = !S.measure;
+  $('#meas').innerHTML = p.length < 2 ? 'Click points on the map to measure a walk.' : `<b>${fmtD(m)}</b> · about ${walkMin(m / 1.3)} min on foot <button class="btn" style="margin-left:8px;min-height:32px;padding:4px 10px" onclick="this.dispatchEvent(new CustomEvent('clr',{bubbles:true}))">Clear</button>`;
+}
+$('#meas').addEventListener('clr', () => { S.mpts = []; updMeas() });
+
+/* ---------- restyle, hash ---------- */
+function restyle(){ map.setStyle(buildStyle(), {diff: true}); map.once('styledata', () => { try { makeIcons(map) } catch {} applySun() }) }
+let hashLock = false;
+function setHash(h){ hashLock = true; history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); setTimeout(() => hashLock = false, 0) }
+function routeHash(){
+  if (hashLock) return; const h = location.hash.slice(1);
+  let m;
+  if ((m = /^p-(\d+)$/.exec(h)) && plc()[+m[1]]) openPlace(+m[1], true);
+  else if ((m = /^tour-([\w-]+)$/.exec(h))) { const t = D.tours.find(t => t.id === m[1]); if (t) startTour(t) }
+}
+
+/* ---------- live MBTA ---------- */
+const ROUTES = 'Red,Orange,Blue,Green-B,Green-C,Green-D,Green-E,Mattapan';
+let VEH = {}, vehTimer = 0, lastPoll = -1e9;
+const lineOf = r => r.startsWith('Green') ? 'Green' : r;
+function vehFC(){
+  const now = performance.now();
+  return FC(Object.values(VEH).map(v => {
+    const t = Math.min(1, (now - v.t0) / 15000), lon = v.a[0] + (v.b[0] - v.a[0]) * t, lat = v.a[1] + (v.b[1] - v.a[1]) * t;
+    return {type: 'Feature', properties: {id: v.id, line: lineOf(v.route), route: v.route, bearing: v.bearing, status: v.status, stop: v.stop, head: v.head, label: v.label, upd: v.upd}, geometry: {type: 'Point', coordinates: [lon, lat]}};
+  }));
+}
+async function pollLive(){
+  if (!S.vis.live || document.hidden || performance.now() - lastPoll < 10000) return;
+  lastPoll = performance.now();
+  try {
+    const r = await fetch(`${MBTA}/vehicles?filter[route]=${ROUTES}&include=trip,stop&fields[vehicle]=bearing,current_status,latitude,longitude,label,updated_at&fields[trip]=headsign&fields[stop]=name`);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(), inc = {}; for (const x of j.included || []) inc[x.type + x.id] = x.attributes;
+    const now = performance.now(), next = {};
+    for (const v of j.data) {
+      const a = v.attributes, rel = v.relationships, pos = [a.longitude, a.latitude], old = VEH[v.id];
+      const cur = old ? (() => { const t = Math.min(1, (now - old.t0) / 15000); return [old.a[0] + (old.b[0] - old.a[0]) * t, old.a[1] + (old.b[1] - old.a[1]) * t] })() : pos;
+      next[v.id] = {id: v.id, route: rel.route.data.id, a: cur, b: pos, t0: now, bearing: a.bearing || 0, status: a.current_status, label: a.label, upd: a.updated_at,
+        stop: inc['stop' + rel.stop?.data?.id]?.name || '', head: inc['trip' + rel.trip?.data?.id]?.headsign || ''};
+    }
+    VEH = next; $('#livebadge') && ($('#livebadge').textContent = `${j.data.length} trains live`);
+  } catch (e) { console.warn('live', e) }
+}
+function startLive(){
+  pollLive(); setInterval(pollLive, 15000);
+  const tick = () => { if (S.vis.live && map.getSource('veh') && Object.keys(VEH).length) map.getSource('veh').setData(vehFC()); vehTimer = setTimeout(tick, reduce ? 3000 : 400) }; tick();
+}
+const ST = {STOPPED_AT: 'Stopped at', INCOMING_AT: 'Arriving at', IN_TRANSIT_TO: 'Heading to'};
+function vehCard(p){
+  const ago = Math.max(0, Math.round((Date.now() - Date.parse(p.upd)) / 1000));
+  card(LINEC[p.line] || '#13202e', `${p.route.replace('-', ' line ')} · live`, p.head ? `To ${p.head}` : 'MBTA train',
+    `<p>${ST[p.status] || ''} <b>${esc(p.stop)}</b></p><div class="meta"><div><span>Train:</span> ${esc(p.label || '')}</div><div><span>Position updated:</span> ${ago} s ago</div></div><span class="live">Live from the MBTA</span>`);
+}
+async function stationCard(p, c){
+  const rail = p.kind === 'rail', col = rail ? '#80276C' : (LINEC[(p.lines || '').split(',')[0]] || '#13202e');
+  const nb = nearest(c, plc(), 3).filter(([d]) => d < 1200);
+  const near = nb.length ? `<div class="near"><b>Sights within walking distance</b><br>${nb.map(([d, g]) => `<button data-act="go" data-id="${g.properties.id}">${esc(g.properties.name)}</button> <small style="color:var(--mute)">${walkMin(d)} min</small>`).join('<br>')}</div>` : '';
+  const head = `<p>${rail && !p.lines ? 'Commuter rail station' : lineBadges(p.lines)}${p.cr && p.lines ? ' <span class="ln" style="background:#80276C">Commuter rail</span>' : ''}${p.wc ? ' · step-free access' : ''}</p>`;
+  card(col, rail ? 'Commuter rail station' : 'MBTA station', p.name, head + '<div id="deps"><span class="live">Loading next departures…</span></div>' + near +
+    '<div class="tip" style="margin-top:12px"><b>Tickets</b>Tap a contactless bank card or phone at the fare gate, or use a CharlieCard.</div>');
+  if (!p.id) return;
+  try {
+    const r = await fetch(`${MBTA}/predictions?filter[stop]=${encodeURIComponent(p.id)}&include=trip,route&sort=departure_time&fields[prediction]=departure_time,arrival_time,status&fields[trip]=headsign&fields[route]=short_name,long_name,color,type&page[limit]=40`);
+    const j = await r.json(), inc = {}; for (const x of j.included || []) inc[x.type + x.id] = x.attributes;
+    const now = Date.now(), groups = {};
+    for (const d of j.data) {
+      const t = Date.parse(d.attributes.departure_time || ''); if (!t || t < now - 30000) continue;
+      const ro = inc['route' + d.relationships.route.data.id] || {}, hs = inc['trip' + d.relationships.trip.data?.id]?.headsign || '';
+      const k = d.relationships.route.data.id + '|' + hs; (groups[k] ??= {ro, rid: d.relationships.route.data.id, hs, ts: []}).ts.push(t);
+    }
+    const rows = Object.values(groups).sort((a, b) => a.ts[0] - b.ts[0]).slice(0, 8);
+    const el = $('#deps'); if (!el) return;
+    el.innerHTML = rows.length ? `<div class="dep">${rows.map(g => `<span class="ln" style="background:#${esc(g.ro.color || '555')}">${esc(g.ro.short_name || g.rid.replace('Green-', 'Green ').replace('CR-', ''))}</span><span>${esc(g.hs)}</span><b>${g.ts.slice(0, 3).map(t => { const m = Math.round((t - now) / 60000); return m <= 0 ? 'now' : m + ' min' }).join(', ')}</b>`).join('')}</div><span class="live">Live departures from the MBTA</span>`
+      : '<p style="color:var(--mute)">No departures predicted right now.</p>';
+  } catch { const el = $('#deps'); if (el) el.innerHTML = '<p style="color:var(--mute)">Live departures are unavailable right now.</p>' }
+}
+}
+</script>
+</body>
+</html>
