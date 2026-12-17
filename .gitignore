@@ -1,6 +1,6 @@
-raw/
-tmp/
-tiles/
-page/
+/raw/
+/tmp/
+/tiles/
+/page/
 __pycache__/
 .DS_Store
