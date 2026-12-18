@@ -25,3 +25,15 @@ A free interactive 2D and 3D tourist map of Boston and Cambridge: https://xu-cai
 `scripts/` holds the pipeline (see NOTES.md): `build_buildings.py` (needs geopandas) → `tiles/buildings.pmtiles`;
 `fetch_photos.py --download`; `build.py` → `docs/`. Test locally with `python3 scripts/serve.py docs 8766` (range requests).
 The site in `docs/` is plain static files served by GitHub Pages.
+
+## Transport model
+An activity-based transport model of MAPC's 22-town Inner Core, with an optimiser: https://xu-cai.github.io/boston-map/transport/
+
+- 1.75 million synthetic residents (Census ACS/PUMS) with full weekday activity schedules (NHTS), plus 230,000 in-commuters (LODES)
+- Destination and mode choice; transit routed through the real MBTA timetable (GTFS, RAPTOR); hourly road assignment with congestion
+- Calibrated to MBTA boardings by line and the rush-hour congestion index
+- 11 policy options (bus lanes, bus/subway frequency, regional rail, Red-Blue Connector, Urban Ring, fares, congestion charge, parking, bike lanes, homes near stations) with MBTA/NTD costs
+- Valuation: time savings (logsums), access-led GDP (UK DfT TAG A2.4), CO₂ at $190/t, net public cost
+- NSGA-II search over all 93,312 combinations with a surrogate fitted to full model runs; the best packages were re-checked with full runs
+
+Code in `model/` (Python, numba, pymoo). Input data and run outputs (`work/`, `raw/`) are not in the repository.

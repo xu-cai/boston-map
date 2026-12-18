@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boston Inner Core transport model</title>
+<meta name="description" content="An activity-based model of a weekday in Boston's Inner Core: every resident's trips, road congestion hour by hour, every MBTA bus and train with its load, and 11 policy options tested for time, transit use, CO2, affordability and the economy.">
+<meta property="og:title" content="Boston Inner Core transport model">
+<meta property="og:description" content="Watch a modelled weekday and test bus lanes, frequencies, fares, congestion pricing and housing near stations.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141a22);--plane:light-dark(#f6f7f9,#0e1319);--ink:light-dark(#191919,#efefef);--mute:light-dark(#5f6670,#9ea6b0);
+--line:light-dark(#e3e6ea,#28313c);--chip:light-dark(#f1f3f5,#1c242e);--hover:light-dark(#eef1f4,#1f2833);
+--navy:#0c2340;--gold:#e5a823;--good:light-dark(#006c10,#53c556);--bad:light-dark(#b3261e,#f07b7b);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--grid:light-dark(#e7e7e7,#303030);--axis:light-dark(#c2c2c2,#474747)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{display:grid;grid-template-columns:420px minmax(0,1fr);height:100dvh}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--bg);z-index:3;overflow:hidden}
+header{background:var(--navy);color:#fff;padding:14px 18px 0}
+header .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+header h1{margin:0;font-size:24px;line-height:1.15;font-weight:750}
+header a{color:#c9d6e6;font-size:13px}
+header p{margin:4px 0 10px;color:#c9d6e6;font-size:13px}
+#tabs{display:flex;gap:2px}
+#tabs button{flex:1;background:none;border:0;color:#c9d6e6;padding:9px 2px 11px;font-weight:600;border-bottom:3px solid transparent;min-height:44px;font-size:14px}
+#tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)}
+.pane{flex:1;overflow:auto;padding:12px 16px 28px}.pane[hidden]{display:none}
+h2{font-size:15px;margin:18px 0 6px}h2:first-child{margin-top:4px}
+h3{font-size:13px;color:var(--mute);font-weight:600;margin:14px 0 6px;text-transform:none}
+p.note{color:var(--mute);font-size:13px;margin:4px 0 8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.tile b{display:block;font-size:20px;line-height:1.2;font-weight:700}
+.tile span{color:var(--mute);font-size:12.5px;display:block;line-height:1.3}
+.tile .d{font-size:12.5px;font-weight:600;margin-top:2px}
+.up{color:var(--good)}.down{color:var(--bad)}.flat{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--chip);border-radius:99px;padding:5px 11px 5px 8px;min-height:34px;font-size:13.5px}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip[aria-pressed=false]{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--mute);font-weight:600}
+.opt{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px}
+.opt .t{font-weight:600;font-size:13.5px;line-height:1.3}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.seg button{border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:5px 9px;font-size:12.5px;min-height:34px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .seg button[aria-pressed=true]{background:var(--gold);color:#13202e;border-color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:var(--gold);color:#13202e;border-color:var(--gold)}}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--chip);border:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:7px 12px;min-height:40px;font-weight:600}
+#map{position:relative;height:100%}
+#bar{position:absolute;left:12px;right:12px;bottom:26px;z-index:4;display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);
+ border-radius:12px;padding:8px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:760px;margin:0 auto}
+#clock{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;width:62px}
+#t{flex:1}
+#play{width:44px;height:40px;border-radius:9px;border:0;background:var(--navy);color:#fff;font-size:16px}
+#speed{border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:6px}
+#legend{position:absolute;top:10px;right:52px;z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;max-width:250px}
+#legend .row{display:flex;align-items:center;gap:6px;margin:2px 0}
+#legend .ramp{height:8px;border-radius:4px;flex:1;min-width:110px}
+#legend .ends{display:flex;justify-content:space-between;color:var(--mute)}
+#mapnote{position:absolute;top:10px;left:10px;z-index:4;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
+.maplibregl-popup-content{background:var(--bg);color:var(--ink);border-radius:10px;font-size:13px;padding:10px 12px;max-width:300px}
+.maplibregl-popup-tip{border-top-color:var(--bg)!important;border-bottom-color:var(--bg)!important}
+.pop b{display:block;font-size:14px}
+.chart{width:100%;display:block}
+.chart text{fill:var(--mute);font-size:11px}
+.chart .grid{stroke:var(--grid)}.chart .axis{stroke:var(--axis)}
+.tip{position:fixed;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.legend-inline{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:4px 0}
+.legend-inline i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:800px){#app{grid-template-columns:1fr;grid-template-rows:52dvh 1fr}aside{order:2;border-right:0;border-top:1px solid var(--line)}#map{order:1}
+ header h1{font-size:19px}header p{display:none}#bar{bottom:8px;left:6px;right:6px;padding:6px 8px}#legend{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+ <header>
+  <div class="top"><h1>Boston transport model</h1><a href="../">Tourist map ↗</a></div>
+  <p>A modelled weekday in the 22-town Inner Core: 1.75 million residents, 230,000 in-commuters and 5.7 million trips, calibrated to MBTA and Census data.</p>
+  <div id="tabs" role="tablist">
+   <button role="tab" aria-selected="true" data-p="today">Today</button>
+   <button role="tab" aria-selected="false" data-p="scen">Scenarios</button>
+   <button role="tab" aria-selected="false" data-p="best">Best packages</button>
+   <button role="tab" aria-selected="false" data-p="method">Method</button>
+  </div>
+ </header>
+ <section class="pane" id="p-today"></section>
+ <section class="pane" id="p-scen" hidden></section>
+ <section class="pane" id="p-best" hidden></section>
+ <section class="pane" id="p-method" hidden></section>
+</aside>
+<div id="map">
+ <div id="mapnote">Today</div>
+ <div id="legend"></div>
+ <div id="bar"><button id="play" aria-label="Play the day">▶</button><span id="clock">8:00</span>
+  <input id="t" type="range" min="300" max="1439" value="480" aria-label="Time of day">
+  <select id="speed" aria-label="Playback speed"><option value="60">1 h / min</option><option value="180" selected>3 h / min</option><option value="600">10 h / min</option></select></div>
+</div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js"></script>
+<script src="https://unpkg.com/@protomaps/basemaps@5.7.2/dist/basemaps.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : Number(v).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
+const money = v => (v < 0 ? '−' : '') + '$' + (Math.abs(v) >= 1e9 ? fmt(Math.abs(v) / 1e9, 2) + 'B' : fmt(Math.abs(v) / 1e6, 0) + 'M');
+const pct = (v, d = 1) => fmt(v * 100, d) + '%';
+const HOURS = Array.from({length: 19}, (_, i) => i + 5);
+const MODE_NAMES = {DA: 'Drive alone', SR: 'Shared ride', WT: 'Transit (walk)', DT: 'Transit (park & ride)', BK: 'Bike', WK: 'Walk', TX: 'Taxi / ride-hail', SB: 'School bus'};
+const S = {t: 480, play: false, view: 'ref', layers: {roads: true, veh: true, zones: false, stops: false}, zoneVar: 'acc45', spec: {}, dark: matchMedia('(prefers-color-scheme: dark)').matches};
+let SUM, ROADS, Z = {}, VEH = {}, TR = {}, map, zonesGJ;
+
+/* ---------- data ---------- */
+async function bin(url) { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.arrayBuffer(); }
+async function loadScenario(name) {
+  if (VEH[name]) return;
+  const [rb, vb, tj, zj] = await Promise.all([bin(`data/roads_${name}.bin`), bin(`data/vehicles_${name}.bin`), fetch(`data/transit_${name}.json`).then(r => r.json()), fetch(`data/zones_${name}.json`).then(r => r.json())]);
+  const [nh, ns] = new Uint32Array(rb, 0, 2);
+  Z[name] = zj; TR[name] = tj;
+  VEH[name] = parseVeh(vb);
+  ROADS[name] = {vol: new Uint16Array(rb, 8, nh * ns), rat: new Uint8Array(rb, 8 + nh * ns * 2, nh * ns), ns};
+}
+function parseVeh(buf) {
+  const [nt, nb] = new Uint32Array(buf, 0, 2);
+  const head = new Uint32Array(buf, 8, nt * 4), body = new Uint16Array(buf, 8 + nt * 16, nb * 4);
+  return {nt, head, body};
+}
+
+/* ---------- map ---------- */
+const PMP = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', PMP.tile);
+const TILE = new URL('core.pmtiles', location.href).href; PMP.add(new pmtiles.PMTiles(TILE));
+function style() {
+  const fl = basemaps.namedFlavor(S.dark ? 'black' : 'grayscale');
+  const base = basemaps.layers('pm', fl, {lang: 'en'}).filter(l => !['pois', 'roads_shields'].includes(l.id));
+  return {version: 8, glyphs: new URL('../fonts/', location.href).href + '{fontstack}/{range}.pbf',
+    sources: {pm: {type: 'vector', url: 'pmtiles://' + TILE, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a> · Model: MBTA GTFS, Census ACS/LODES, NHTS'}},
+    layers: base};
+}
+const ROAD_RAMP = ['interpolate', ['linear'], ['coalesce', ['feature-state', 'r'], 1], 1.0, S_dark('#c4c9d0', '#59626e'), 1.3, '#f4a582', 1.8, '#e34a33', 2.6, '#9e1c14'];
+function S_dark(l, d) { return matchMedia('(prefers-color-scheme: dark)').matches ? d : l; }
+const ZONE_SEQ = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+const DIV = ['#b3261e', '#e8816f', '#f3c4b9', S_dark('#efefef', '#383838'), '#b6d5f8', '#519ced', '#1757ac'];
+
+function addLayers() {
+  const first = map.getStyle().layers.find(l => l.type === 'symbol')?.id;
+  map.addSource('zones', {type: 'geojson', data: zonesGJ, promoteId: 'zid'});
+  map.addLayer({id: 'zones', type: 'fill', source: 'zones', layout: {visibility: S.layers.zones ? 'visible' : 'none'},
+    paint: {'fill-color': ['coalesce', ['feature-state', 'c'], 'rgba(0,0,0,0)'], 'fill-opacity': .72, 'fill-outline-color': 'rgba(255,255,255,.15)'}}, first);
+  map.addSource('roads', {type: 'geojson', data: 'data/roads.geojson', promoteId: 'i'});
+  map.addLayer({id: 'roads', type: 'line', source: 'roads', layout: {'line-cap': 'round', 'line-join': 'round', visibility: S.layers.roads ? 'visible' : 'none'},
+    paint: {'line-color': ROAD_RAMP, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, ['interpolate', ['linear'], ['coalesce', ['feature-state', 'v'], 0], 0, .3, 800, 1.2, 3000, 2.6, 8000, 4.5],
+      15, ['interpolate', ['linear'], ['coalesce', ['feature-state', 'v'], 0], 0, 1, 800, 3, 3000, 6, 8000, 11]]}}, first);
+  map.addSource('stops', {type: 'geojson', data: stopsFC()});
+  map.addLayer({id: 'stops', type: 'circle', source: 'stops', layout: {visibility: S.layers.stops ? 'visible' : 'none'},
+    paint: {'circle-radius': ['interpolate', ['linear'], ['sqrt', ['get', 'b']], 0, 1, 50, 5, 200, 18], 'circle-color': 'rgba(37,125,224,.35)', 'circle-stroke-color': '#257de0', 'circle-stroke-width': 1}});
+  map.addSource('veh', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+  map.addLayer({id: 'veh', type: 'circle', source: 'veh', layout: {visibility: S.layers.veh ? 'visible' : 'none'},
+    paint: {'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, ['+', 1.6, ['*', 2.2, ['min', ['get', 'f'], 1.3]]], 15, ['+', 4, ['*', 6, ['min', ['get', 'f'], 1.3]]]],
+      'circle-color': ['get', 'c'], 'circle-stroke-color': ['case', ['>', ['get', 'f'], 1], '#b3261e', S_dark('#ffffff', '#111')],
+      'circle-stroke-width': ['case', ['>', ['get', 'f'], 1], 2.5, .8]}});
+  for (const id of ['roads', 'veh', 'zones', 'stops']) {
+    map.on('mouseenter', id, () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', id, () => map.getCanvas().style.cursor = '');
+  }
+  map.on('click', e => popup(e));
+  paintRoads(); paintZones(); drawVehicles(); legend();
+}
+function stopsFC() {
+  const t = TR[S.view] || TR.ref; const st = t.stops; const f = [];
+  for (let i = 0; i < st.lon.length; i++) if (st.board[i] > 30) f.push({type: 'Feature', properties: {i, b: st.board[i], n: st.name[i]}, geometry: {type: 'Point', coordinates: [st.lon[i], st.lat[i]]}});
+  return {type: 'FeatureCollection', features: f};
+}
+
+/* roads: feature-state per hour */
+let lastHour = -1, lastView = '';
+function paintRoads(force) {
+  const h = Math.min(23, Math.max(5, Math.floor(S.t / 60)));
+  if (!force && h === lastHour && lastView === S.view) return;
+  lastHour = h; lastView = S.view;
+  const R = ROADS[S.view] || ROADS.ref, k = h - 5, o = k * R.ns;
+  const B = ROADS.ref;
+  for (let i = 0; i < R.ns; i++) map.setFeatureState({source: 'roads', id: i}, {v: R.vol[o + i] * 10, r: R.rat[o + i] / 20, vb: B.vol[o + i] * 10, rb: B.rat[o + i] / 20});
+}
+/* zones */
+function paintZones() {
+  if (!map.getSource('zones')) return;
+  const z = Z[S.view] || Z.ref, zb = Z.ref, v = S.zoneVar;
+  const diff = S.view !== 'ref' && S.zoneDiff;
+  for (let i = 0; i < z.acc45.length; i++) {
+    let c;
+    if (diff) { const d = v === 'acc45' ? (z[v][i] - zb[v][i]) / 20000 : (z[v][i] - zb[v][i]) / .03; c = DIV[Math.max(0, Math.min(6, Math.round(d + 3)))]; }
+    else { const x = v === 'acc45' ? z[v][i] / 100000 : z[v][i] / (v === 'car' ? .12 : .06); c = ZONE_SEQ[Math.max(0, Math.min(6, Math.floor(x)))]; }
+    map.setFeatureState({source: 'zones', id: i}, {c, val: z[v][i], vb: zb[v][i]});
+  }
+}
+/* vehicles at time S.t (minutes) */
+function drawVehicles() {
+  const V = VEH[S.view] || VEH.ref, T = TR[S.view] || TR.ref; if (!V || !map.getSource('veh')) return;
+  const now = S.t * 60, f = [], st = T.stops, rt = T.routes;
+  for (let k = 0; k < V.nt; k++) {
+    const r = V.head[k * 4], off = V.head[k * 4 + 1], n = V.head[k * 4 + 2], t0 = V.head[k * 4 + 3];
+    if (now < t0) continue;
+    const dt = now - t0, last = V.body[(off + n - 1) * 4 + 1];
+    if (dt > last) continue;
+    let i = 0; while (i < n - 1 && V.body[(off + i + 1) * 4 + 1] <= dt) i++;
+    const s1 = V.body[(off + i) * 4], dep = V.body[(off + i) * 4 + 2];
+    let lon = st.lon[s1], lat = st.lat[s1], load = V.body[(off + i) * 4 + 3];
+    if (i < n - 1 && dt > dep) {
+      const s2 = V.body[(off + i + 1) * 4], arr = V.body[(off + i + 1) * 4 + 1], a = (dt - dep) / Math.max(arr - dep, 1);
+      lon += (st.lon[s2] - lon) * a; lat += (st.lat[s2] - lat) * a;
+    }
+    const R = rt[r];
+    f.push({type: 'Feature', properties: {k, r, l: load, f: load / R.cap, c: R.c}, geometry: {type: 'Point', coordinates: [lon, lat]}});
+  }
+  map.getSource('veh').setData({type: 'FeatureCollection', features: f});
+  S.nveh = f.length;
+}
+
+/* ---------- popups ---------- */
+let pop;
+function popup(e) {
+  const fs = map.queryRenderedFeatures(e.point, {layers: ['veh', 'stops', 'roads', 'zones'].filter(l => map.getLayoutProperty(l, 'visibility') !== 'none')});
+  if (!fs.length) return;
+  const f = fs[0], T = TR[S.view] || TR.ref; let h = '';
+  if (f.layer.id === 'veh') {
+    const R = T.routes[f.properties.r];
+    const kind = {0: 'Green Line train', 1: 'Subway train', 2: 'Commuter rail train', 3: 'Bus', 4: 'Ferry'}[R.t];
+    h = `<b>${kind} · ${R.n}</b>${fmt(f.properties.l)} people on board (modelled)<br>${pct(f.properties.f, 0)} of the MBTA policy load (${fmt(R.cap)})`;
+  } else if (f.layer.id === 'stops') {
+    h = `<b>${f.properties.n}</b>${fmt(f.properties.b)} boardings a weekday (modelled)`;
+  } else if (f.layer.id === 'roads') {
+    const s = map.getFeatureState({source: 'roads', id: f.id}), hh = Math.floor(S.t / 60);
+    h = `<b>${f.properties.n || 'Road'}</b>${hh}:00–${hh + 1}:00: ${fmt(s.v)} vehicles an hour<br>Travel time ${fmt(s.r, 2)}× free-flow` +
+      (S.view !== 'ref' ? `<br>Today: ${fmt(s.vb)} vehicles, ${fmt(s.rb, 2)}×` : '');
+  } else if (f.layer.id === 'zones') {
+    const z = Z[S.view] || Z.ref, zb = Z.ref, i = f.id;
+    h = `<b>${f.properties.town} · block group</b>Jobs within 45 min by transit: ${fmt(z.acc45[i])}` + (S.view !== 'ref' ? ` (today ${fmt(zb.acc45[i])})` : '') +
+      `<br>Residents' trips: transit ${pct(z.pt[i], 0)}, car ${pct(z.car[i], 0)}, walk or bike ${pct(z.act[i], 0)}`;
+  }
+  pop?.remove(); pop = new maplibregl.Popup({closeButton: true, maxWidth: '300px'}).setLngLat(e.lngLat).setHTML(`<div class="pop">${h}</div>`).addTo(map);
+}
+
+/* ---------- legend ---------- */
+function legend() {
+  let h = '';
+  if (S.layers.roads) h += `<div><b>Road traffic</b> (travel time vs. empty road)</div><div class="row"><div class="ramp" style="background:linear-gradient(90deg,${S_dark('#c4c9d0', '#59626e')},#f4a582,#e34a33,#9e1c14)"></div></div><div class="ends"><span>1×</span><span>1.8×</span><span>2.6×+</span></div><div style="color:var(--mute)">Line width = vehicles an hour</div>`;
+  if (S.layers.veh) h += `<div style="margin-top:6px"><b>Buses and trains</b>: dot size = people on board; red ring = over the MBTA policy load</div>`;
+  if (S.layers.zones) {
+    const diff = S.view !== 'ref' && S.zoneDiff;
+    const lab = {acc45: 'Jobs within 45 min by transit', pt: 'Transit share of residents\u2019 trips', car: 'Car share of residents\u2019 trips'}[S.zoneVar];
+    const ends = diff ? (S.zoneVar === 'acc45' ? ['−60k', '0', '+60k'] : ['−9 pts', '0', '+9 pts']) : (S.zoneVar === 'acc45' ? ['0', '300k', '700k'] : S.zoneVar === 'car' ? ['0%', '40%', '84%'] : ['0%', '20%', '42%']);
+    h += `<div style="margin-top:6px"><b>${lab}</b>${diff ? ' — change' : ''}</div><div class="row"><div class="ramp" style="background:linear-gradient(90deg,${(diff ? DIV : ZONE_SEQ).join(',')})"></div></div><div class="ends"><span>${ends[0]}</span><span>${ends[1]}</span><span>${ends[2]}</span></div>`;
+  }
+  $('#legend').innerHTML = h || 'No layers on';
+  $('#legend').hidden = !h;
+}
+
+/* ---------- time ---------- */
+function setT(m) {
+  S.t = m; $('#t').value = Math.round(m);
+  const hh = Math.floor(m / 60), mm = Math.floor(m % 60);
+  $('#clock').textContent = `${hh}:${String(mm).padStart(2, '0')}`;
+  if (map?.loaded()) { paintRoads(); drawVehicles(); }
+}
+let lastF = 0;
+function loop(ts) {
+  if (S.play) {
+    const dt = lastF ? (ts - lastF) / 1000 : 0;
+    let m = S.t + dt * (+$('#speed').value) / 60;
+    if (m > 1439) m = 300;
+    setT(m);
+  }
+  lastF = ts; requestAnimationFrame(loop);
+}
+
+/* ---------- small SVG charts ---------- */
+function barChart(rows, opt = {}) {
+  // rows: [{label, a (today), b (scenario, optional)}]; horizontal bars, one axis
+  const w = 380, rowH = opt.b ? 30 : 22, padL = 120, h = rows.length * rowH + 22;
+  const max = Math.max(...rows.flatMap(r => [r.a, r.b ?? 0])) * 1.05;
+  const x = v => padL + (w - padL - 50) * v / max;
+  let s = `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.title || ''}">`;
+  rows.forEach((r, i) => {
+    const y = i * rowH + 4;
+    s += `<text x="${padL - 6}" y="${y + 11}" text-anchor="end" style="fill:var(--ink)">${r.label}</text>`;
+    s += `<rect x="${padL}" y="${y + 3}" width="${Math.max(x(r.a) - padL, 1)}" height="9" rx="3" fill="var(--axis)" data-tip="${r.label}: today ${opt.f(r.a)}"></rect>`;
+    if (r.b != null) s += `<rect x="${padL}" y="${y + 14}" width="${Math.max(x(r.b) - padL, 1)}" height="9" rx="3" fill="var(--s1)" data-tip="${r.label}: scenario ${opt.f(r.b)}"></rect>`;
+    s += `<text x="${x(Math.max(r.a, r.b ?? 0)) + 4}" y="${y + (r.b != null ? 22 : 11)}">${opt.f(r.b ?? r.a)}</text>`;
+  });
+  return s + '</svg>';
+}
+function scatter(pts, opt) {
+  // pts: [{x, y, label, c}] ; one axis each
+  const w = 380, h = 260, pl = 46, pb = 34, pt = 10, pr = 12;
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x0 = opt.x0 ?? Math.min(0, ...xs), x1 = opt.x1 ?? Math.max(...xs) * 1.05, y0 = opt.y0 ?? Math.min(0, ...ys), y1 = opt.y1 ?? Math.max(...ys) * 1.05;
+  const X = v => pl + (w - pl - pr) * (v - x0) / (x1 - x0), Y = v => h - pb - (h - pb - pt) * (v - y0) / (y1 - y0);
+  let s = `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${opt.title}">`;
+  const nice = (lo, hi) => { const r = (hi - lo) / 4, m = 10 ** Math.floor(Math.log10(r)), st = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= r);
+    const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toPrecision(12)); return out; };
+  for (const yv of nice(y0, y1)) s += `<line class="grid" x1="${pl}" x2="${w - pr}" y1="${Y(yv)}" y2="${Y(yv)}"/><text x="${pl - 4}" y="${Y(yv) + 4}" text-anchor="end">${opt.fy(yv)}</text>`;
+  for (const xv of nice(x0, x1)) s += `<text x="${X(xv)}" y="${h - pb + 14}" text-anchor="middle">${opt.fx(xv)}</text>`;
+  s += `<line class="axis" x1="${pl}" x2="${w - pr}" y1="${Y(y0)}" y2="${Y(y0)}"/>`;
+  if (opt.diag) s += `<line x1="${X(x0)}" y1="${Y(x0)}" x2="${X(Math.min(x1, y1))}" y2="${Y(Math.min(x1, y1))}" stroke="var(--axis)" stroke-dasharray="4 3"/>`;
+  s += `<text x="${(w + pl) / 2}" y="${h - 4}" text-anchor="middle">${opt.xl}</text><text x="12" y="${(h - pb) / 2}" transform="rotate(-90 12 ${(h - pb) / 2})" text-anchor="middle">${opt.yl}</text>`;
+  for (const p of pts) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r || 4.5}" fill="${p.c || 'var(--s1)'}" stroke="var(--bg)" stroke-width="2" data-tip="${p.label}" ${p.id ? `data-id="${p.id}"` : ''} style="cursor:${p.id ? 'pointer' : 'default'}"/>`;
+  const placed = [];   // nudge labels that would sit on top of an earlier one
+  for (const p of pts.filter(p => p.lab)) { const right = X(p.x) > w - 70, lx = X(p.x) + (right ? -8 : 8); let ly = Y(p.y) + 4;
+    while (placed.some(q => Math.abs(q.x - lx) < 48 && Math.abs(q.y - ly) < 13)) ly += 13;
+    placed.push({x: lx, y: ly});
+    s += `<text x="${lx}" y="${ly}" text-anchor="${right ? 'end' : 'start'}" style="fill:var(--ink);font-weight:600">${p.lab}</text>`; }
+  return s + '</svg>';
+}
+document.addEventListener('mousemove', e => {
+  const t = e.target.closest?.('[data-tip]'), tip = $('#tip');
+  if (!t) { tip.hidden = true; return; }
+  tip.hidden = false; tip.textContent = t.dataset.tip; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px';
+});
+
+/* ---------- panes ---------- */
+function tile(label, v, d, goodUp = true, note = '') {
+  let dh = '';
+  if (d != null && isFinite(d.v)) {
+    const cls = Math.abs(d.v) < 1e-9 ? 'flat' : ((d.v > 0) === goodUp ? 'up' : 'down');
+    dh = `<div class="d ${cls}">${d.v > 0 ? '▲' : d.v < 0 ? '▼' : '•'} ${d.t}</div>`;
+  }
+  return `<div class="tile"><b>${v}</b><span>${label}</span>${dh}${note ? `<span>${note}</span>` : ''}</div>`;
+}
+function todayPane() {
+  const r = SUM.scenarios.ref, v = SUM.validation;
+  const ms = r.mode_share;
+  $('#p-today').innerHTML = `
+  <h2>A weekday in the Inner Core</h2>
+  <p class="note">Press ▶ to play the day. Roads colour by congestion; every MBTA bus and train moves on its real timetable, sized by the people the model puts on board. Click anything for details.</p>
+  <div class="chips" id="lay">
+   <button class="chip" data-l="roads" aria-pressed="${S.layers.roads}"><i style="background:#e34a33"></i>Road traffic</button>
+   <button class="chip" data-l="veh" aria-pressed="${S.layers.veh}"><i style="background:#da291c"></i>Buses &amp; trains</button>
+   <button class="chip" data-l="stops" aria-pressed="${S.layers.stops}"><i style="background:#257de0"></i>Station boardings</button>
+   <button class="chip" data-l="zones" aria-pressed="${S.layers.zones}"><i style="background:#2370cd"></i>Neighbourhoods</button>
+  </div>
+  <div class="seg" id="zv" ${S.layers.zones ? '' : 'hidden'}>${[['acc45', 'Jobs within 45 min by transit'], ['pt', 'Transit share'], ['car', 'Car share']].map(([k, l]) => `<button data-z="${k}" aria-pressed="${S.zoneVar === k}">${l}</button>`).join('')}</div>
+  <div class="tiles" style="margin-top:10px">
+   ${tile('trips on a weekday', fmt(r.trips_per_day / 1e6, 2) + 'M')}
+   ${tile('MBTA boardings (modelled)', fmt(r.boardings_total / 1000) + 'k')}
+   ${tile('of trips by transit', pct(r.transit_share))}
+   ${tile('by walking, cycling or transit', pct(r.sustainable_share))}
+   ${tile('average commute (ACS: ' + v.commute_time.acs_mean + ')', fmt(r.avg_commute_min, 1) + ' min')}
+   ${tile('rush-hour travel time vs. empty roads', fmt(r.congestion_index_pm, 2) + '×')}
+   ${tile('vehicle-hours lost to congestion a day', fmt(r.road_delay_veh_hours / 1000) + 'k')}
+   ${tile('tonnes of CO₂ a day from transport', fmt(r.co2_t_day.total))}
+   ${tile('jobs within 45 min by transit (avg resident)', fmt(r.jobs_45min_transit / 1000) + 'k')}
+   ${tile('travel cost share of income, households under $50k', fmt(r.cost_burden_pct['<$50k'], 1) + '%', null, true, 'incl. owning cars')}
+  </div>
+  <h2>How people travel</h2>
+  ${barChart(Object.keys(MODE_NAMES).map(k => ({label: MODE_NAMES[k], a: ms[k]})).sort((a, b) => b.a - a.a), {f: v => pct(v), title: 'Trips by mode'})}
+  <h2>Where buses lose the most time</h2>
+  <p class="note">Fall 2025 MBTA passenger loads × scheduled slowdown against each stretch's free-running time. Passenger-hours lost per weekday.</p>
+  <table><thead><tr><th>Corridor</th><th class="n">Pass.-hours lost</th><th class="n">Rush-hour bus speed</th></tr></thead><tbody>
+  ${SUM.bus_corridors.slice(0, 12).filter(c => c.street !== 'Busway').map(c => `<tr><td>${c.street}, ${c.town}</td><td class="n">${fmt(c.delay_ph)}</td><td class="n">${fmt(c.v_pm, 0)} km/h</td></tr>`).join('')}
+  </tbody></table>
+  <h2>Boardings by line</h2>
+  ${barChart(Object.entries(r.boardings).filter(([k]) => k !== 'Ferry').map(([k, a]) => ({label: k, a, b: OBS[k]})).sort((a, b) => b.a - a.a), {f: v => fmt(v / 1000) + 'k', b: true, title: 'Model vs observed boardings'})}
+  <div class="legend-inline"><span><i style="background:var(--axis)"></i>Model</span><span><i style="background:var(--s1)"></i>MBTA observed (Oct 2026; commuter rail Aug–Sep 2026)</span></div>
+  <p class="note">Blue Line and Silver Line are low because airport travellers are not in the model.</p>`;
+  $$('#lay .chip').forEach(b => b.onclick = () => { S.layers[b.dataset.l] = !S.layers[b.dataset.l]; b.setAttribute('aria-pressed', S.layers[b.dataset.l]); map.setLayoutProperty(b.dataset.l, 'visibility', S.layers[b.dataset.l] ? 'visible' : 'none'); $('#zv').hidden = !S.layers.zones; legend(); });
+  $$('#zv button').forEach(b => b.onclick = () => { S.zoneVar = b.dataset.z; $$('#zv button').forEach(x => x.setAttribute('aria-pressed', x === b)); paintZones(); legend(); });
+}
+const OBS = {Red: 182783, Orange: 172719, Blue: 57891, Green: 134581, Mattapan: 3082, 'Silver Line': 40268, Bus: 346493, 'Commuter Rail': 113956};
+
+/* ---------- scenarios ---------- */
+function specKey(spec) { return Object.keys(SUM.options).map(k => spec[k] || 0).join(''); }
+function findRun(spec) {
+  const key = specKey(spec);
+  for (const [n, r] of Object.entries(SUM.scenarios)) if (n !== 'ref' && specKey(r.spec || {}) === key) return n;
+  return null;
+}
+function surrogate(spec) {
+  const M = SUM.surrogate, f = [];
+  M.keys.forEach((k, i) => { for (let j = 1; j < M.nlev[i]; j++) f.push((spec[k] || 0) === j ? 1 : 0); });
+  const inten = Object.fromEntries(M.keys.map((k, i) => [k, (spec[k] || 0) / (M.nlev[i] - 1)]));
+  for (const [a, b] of M.pairs) f.push(inten[a] * inten[b]);
+  const p = {};
+  for (const [t, c] of Object.entries(M.coef)) { let v = 0; c.forEach((w, i) => v += w * f[i]); p[t] = (['user_benefit', 'agglomeration', 'fare_change', 'charge_rev', 'res_rev'].includes(t) ? 0 : M.base[t]) + v; }
+  let cost = 0; for (const [k, lv] of Object.entries(spec)) if (lv) cost += M.cost[`${k}:${lv}`] || 0;
+  return {boardings_total: p.boardings, transit_share: p.transit_share, road_delay_veh_hours: p.road_delay, co2_total: p.co2, avg_commute_min: p.commute,
+    jobs_45min_transit: p.jobs45, jobs_45min_transit_lowincome: p.jobs45_low, burden_low: p.burden_low, congestion_index_pm: p.cong_pm,
+    user_benefit_year: p.user_benefit, agglomeration_gdp_year: p.agglomeration, capital_annualised: cost, operating_year: 0, fare_revenue_change_year: p.fare_change, charge_revenue_year: p.charge_rev, revenue_from_residents_year: p.res_rev};
+}
+function estimate(spec) {
+  if (SUM.surrogate) return surrogate(spec);
+  // before the optimiser: add up single-option effects
+  const keys = ['boardings_total', 'transit_share', 'road_delay_veh_hours', 'co2_total', 'avg_commute_min', 'jobs_45min_transit', 'jobs_45min_transit_lowincome', 'burden_low', 'congestion_index_pm'];
+  const money = ['user_benefit_year', 'agglomeration_gdp_year', 'capital_annualised', 'operating_year', 'fare_revenue_change_year', 'charge_revenue_year', 'revenue_from_residents_year'];
+  const base = estimateFromRun(SUM.scenarios.ref), out = {...base}, missing = [];
+  money.forEach(q => out[q] = 0);
+  for (const [k, lv] of Object.entries(spec)) {
+    const r = SUM.scenarios[`single_${k}_${lv}`];
+    if (!r) { missing.push(SUM.options[k].label); continue; }
+    const f = estimateFromRun(r);
+    keys.forEach(q => out[q] += f[q] - base[q]); money.forEach(q => out[q] += f[q] || 0);
+  }
+  out.missing = missing;
+  return out;
+}
+function scenPane() {
+  const o = SUM.options;
+  let h = `<h2>Build a package</h2><p class="note">Pick a level for each option. Results compare with today. Single options and the best packages are full model runs; other combinations are estimated from the runs (marked).</p>`;
+  for (const [k, v] of Object.entries(o)) h += `<div class="opt"><div class="t">${v.label}</div><div class="seg" data-k="${k}">${v.levels.map((l, i) => `<button data-v="${i}" aria-pressed="${(S.spec[k] || 0) === i}">${l}</button>`).join('')}</div></div>`;
+  h += `<div id="res"></div>`;
+  $('#p-scen').innerHTML = h;
+  $$('#p-scen .seg').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return; S.spec[g.dataset.k] = +b.dataset.v; $$(`#p-scen .seg[data-k=${g.dataset.k}] button`).forEach(x => x.setAttribute('aria-pressed', x === b)); results(); });
+  results();
+}
+function pickName(n) {   // verify_best_500M -> "Best balance, up to $500M"
+  const m = /^verify_(best|nsb)_(\d+)M$/.exec(n); if (!m) return n;
+  return (m[1] === 'best' ? 'Best balance, ' : 'Highest net benefit, ') + (+m[2] ? 'up to $' + (+m[2] >= 1000 ? +m[2] / 1000 + 'B' : m[2] + 'M') : 'pays for itself');
+}
+function flatRun(n) { return estimateFromRun(SUM.scenarios[n]); }
+function estimateFromRun(r) {
+  return {boardings_total: r.boardings_total, transit_share: r.transit_share, road_delay_veh_hours: r.road_delay_veh_hours, co2_total: r.co2_t_day.total, avg_commute_min: r.avg_commute_min,
+    jobs_45min_transit: r.jobs_45min_transit, jobs_45min_transit_lowincome: r.jobs_45min_transit_lowincome, burden_low: r.cost_burden_pct['<$50k'], congestion_index_pm: r.congestion_index_pm, ...(r.vs_ref || {})};
+}
+async function results() {
+  const spec = Object.fromEntries(Object.entries(S.spec).filter(([, v]) => v));
+  const run = findRun(spec), any = Object.keys(spec).length > 0;
+  const b = estimateFromRun(SUM.scenarios.ref);
+  const s = !any ? b : run ? flatRun(run) : estimate(spec);
+  const d = (k, f, goodUp = true) => ({v: (s[k] - b[k]) * (goodUp ? 1 : 1), t: f(s[k] - b[k])});
+  const sgn = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v));
+  const cost = (s.capital_annualised || 0) + (s.operating_year || 0), rev = (s.fare_revenue_change_year || 0) + (s.charge_revenue_year || 0);
+  const ben = (s.user_benefit_year || 0) + (s.agglomeration_gdp_year || 0) + (-(s.co2_total - b.co2_total) * 315.5 * 190);
+  const nsb = ben + (s.revenue_from_residents_year || 0) - cost;   // residents' fares/charges are transfers
+  let h = `<h2>Results ${any ? (run ? '<span class="badge">Full model run</span>' : '<span class="badge">Estimate</span>') : ''}</h2>`;
+  if (!any) h += `<p class="note">Choose options above to see their effect.</p>`;
+  if (s.missing?.length) h += `<p class="note">Not run yet: ${s.missing.join(', ')}.</p>`;
+  h += `<div class="tiles">
+   ${tile('MBTA boardings a weekday', fmt(s.boardings_total / 1000) + 'k', any && d('boardings_total', v => sgn(v / 1000, x => fmt(x) + 'k')))}
+   ${tile('of trips by transit', pct(s.transit_share), any && d('transit_share', v => sgn(v * 100, x => fmt(x, 2) + ' pts')))}
+   ${tile('vehicle-hours lost to congestion a day', fmt(s.road_delay_veh_hours / 1000) + 'k', any && d('road_delay_veh_hours', v => sgn(v / 1000, x => fmt(x, 1) + 'k')), false)}
+   ${tile('rush-hour travel time vs. empty roads', fmt(s.congestion_index_pm, 2) + '×', any && d('congestion_index_pm', v => sgn(v, x => fmt(x, 3))), false)}
+   ${tile('tonnes of CO₂ a day', fmt(s.co2_total), any && d('co2_total', v => sgn(v, x => fmt(x))), false)}
+   ${tile('average commute', fmt(s.avg_commute_min, 1) + ' min', any && d('avg_commute_min', v => sgn(v, x => fmt(x, 2) + ' min')), false)}
+   ${tile('jobs within 45 min by transit', fmt(s.jobs_45min_transit / 1000) + 'k', any && d('jobs_45min_transit', v => sgn(v / 1000, x => fmt(x, 1) + 'k')))}
+   ${tile('…for residents of low-income households', fmt(s.jobs_45min_transit_lowincome / 1000) + 'k', any && d('jobs_45min_transit_lowincome', v => sgn(v / 1000, x => fmt(x, 1) + 'k')))}
+   ${tile('travel cost share of income, under $50k', fmt(s.burden_low, 2) + '%', any && d('burden_low', v => sgn(v, x => fmt(x, 2) + ' pts')), false)}
+   ${tile('time & convenience benefit a year', any ? money(s.user_benefit_year || 0) : '–')}
+   ${tile('extra GDP a year from better access', any ? money(s.agglomeration_gdp_year || 0) : '–')}
+   ${tile('public cost a year (capital annualised + operating)', any ? money(cost) : '–', null, true, any ? `revenue change ${money(rev)}` : '')}
+  </div>`;
+  if (any) h += `<p class="note"><b>Net benefit to society ${money(nsb)} a year</b>: time and convenience, access-led GDP and CO₂ at $190/t, minus public cost net of the fares and charges paid by Inner Core residents (those move money between residents and the public purse; they are not lost). ${run ? '' : SUM.surrogate ? 'Estimated by a surrogate fitted to ' + Object.keys(SUM.scenarios).length + ' full model runs, including the interactions between options.' : 'Combined effects are added up; options that compete for the same riders are overstated.'}</p>`;
+  if (run && SUM.layers?.includes(run)) h += `<button class="btn" id="showmap">Show this package on the map</button>`;
+  $('#res').innerHTML = h;
+  $('#showmap')?.addEventListener('click', async () => { await loadScenario(run); setView(run); });
+}
+async function setView(name) {
+  S.view = name; S.zoneDiff = name !== 'ref';
+  $('#mapnote').textContent = name === 'ref' ? 'Today' : 'Package: ' + (SUM.scenarios[name]?.label || pickName(name)) + ' — vs. today';
+  map.getSource('stops').setData(stopsFC()); paintRoads(true); paintZones(); drawVehicles(); legend();
+}
+
+/* ---------- best packages (phase 4) ---------- */
+const BUDGET_SHORT = {'0': '$0', '250000000': '$250M', '500000000': '$500M', '1000000000': '$1B'};
+const BUDGET_NAME = {'0': 'Pays for itself', '250000000': 'Up to $250M a year', '500000000': 'Up to $500M a year', '1000000000': 'Up to $1B a year'};
+function specText(spec) {
+  const o = SUM.options;
+  return Object.entries(spec).filter(([, v]) => v).map(([k, v]) => `${o[k].label.split(' (')[0]}: <b>${o[k].levels[v]}</b>`).join('<br>') || 'Nothing';
+}
+function bestPane() {
+  const P = SUM.pareto, picks = SUM.picks;
+  if (!P || !picks) { $('#p-best').innerHTML = `<h2>Best packages</h2><p class="note">The optimiser runs after the single-option and combination runs. Its results appear here.</p>`; return; }
+  const budgets = Object.keys(P.budgets);
+  const cols = ['var(--s1)', 'var(--s2)', 'var(--s3)'];
+  const shown = budgets.filter(b => b !== '250000000');           // max 3 categories on a scatter
+  const pts = [];
+  shown.forEach((bk, i) => P.budgets[bk].forEach(f => pts.push({x: f.net_public_cost / 1e6, y: f.net_social_benefit / 1e6, c: cols[i], r: 3.5,
+    label: `${BUDGET_NAME[bk]} · net public cost ${money(f.net_public_cost)}, net benefit ${money(f.net_social_benefit)}, transit ${pct(f.transit_share)}`})));
+  const pickRows = Object.entries(picks).map(([n, spec]) => {
+    const bk = String(+n.split('_')[1].replace('M', '') * 1e6), r = SUM.scenarios['verify_' + n];
+    const e = surrogate(spec);
+    return {n, bk, spec, r, e};
+  });
+  for (const p of pickRows) {
+    const v = p.r ? estimateFromRun(p.r) : p.e;
+    const cost = (p.r?.vs_ref?.net_public_cost_year) ?? (p.e.capital_annualised - p.e.fare_revenue_change_year - p.e.charge_revenue_year);
+    const nsb = p.r?.vs_ref?.net_social_benefit_year ?? (p.e.user_benefit_year + p.e.agglomeration_gdp_year - (p.e.co2_total - SUM.scenarios.ref.co2_t_day.total) * 315.5 * 190 - (p.e.capital_annualised - (p.e.revenue_from_residents_year || 0)));
+    pts.push({x: cost / 1e6, y: nsb / 1e6, c: 'var(--ink)', r: 6, lab: p.n.startsWith('best') ? '★ ' + (BUDGET_SHORT[p.bk] || '') : '◆', label: `${p.n.startsWith('best') ? 'Best balance' : 'Highest net benefit'}, ${BUDGET_NAME[p.bk]}: net public cost ${money(cost)}, net benefit ${money(nsb)}`, id: p.n});
+  }
+  const ref = estimateFromRun(SUM.scenarios.ref);
+  let h = `<h2>Best packages</h2>
+  <p class="note">The optimiser searched all 93,312 combinations of the 11 options, using a surrogate fitted to full model runs, for five goals at once: less road delay, more transit use, less CO₂, lower travel costs for low-income households, and a larger economic benefit (time savings plus access-led GDP). Each budget limits the yearly public cost after fare and charge revenue. Every dot is a package that no other package beats on all five goals. The starred packages balance the five goals best and were checked with full model runs.</p>
+  ${scatter(pts, {xl: 'Net public cost, $M a year', yl: 'Net benefit to society, $M a year', fx: v => fmt(v), fy: v => fmt(v), title: 'Pareto packages by budget'})}
+  <div class="legend-inline">${shown.map((bk, i) => `<span><i style="background:${cols[i]}"></i>${BUDGET_NAME[bk]}</span>`).join('')}<span><i style="background:var(--ink)"></i>Picked and checked</span></div>`;
+  for (const p of pickRows) {
+    const v = p.r ? estimateFromRun(p.r) : p.e, src = p.r ? '<span class="badge">Full model run</span>' : '<span class="badge">Estimate</span>';
+    const d = (k, f, goodUp) => { const x = v[k] - ref[k]; return {v: x, t: (x > 0 ? '+' : x < 0 ? '−' : '') + f(Math.abs(x))}; };
+    h += `<div class="opt" style="margin-top:12px"><div class="t">${p.n.startsWith('best') ? '★ Best balance' : 'Highest net benefit'} — ${BUDGET_NAME[p.bk]} ${src}</div>
+     <p class="note" style="color:var(--ink)">${specText(p.spec)}</p>
+     <div class="tiles">
+      ${tile('transit share of trips', pct(v.transit_share), d('transit_share', x => fmt(x * 100, 2) + ' pts'))}
+      ${tile('vehicle-hours of delay a day', fmt(v.road_delay_veh_hours / 1000) + 'k', d('road_delay_veh_hours', x => fmt(x / 1000, 1) + 'k'), false)}
+      ${tile('tonnes CO₂ a day', fmt(v.co2_total), d('co2_total', x => fmt(x)), false)}
+      ${tile('cost burden, households under $50k', fmt(v.burden_low, 2) + '%', d('burden_low', x => fmt(x, 2) + ' pts'), false)}
+      ${tile('economic benefit a year', money((v.user_benefit_year || 0) + (v.agglomeration_gdp_year || 0)))}
+      ${tile('jobs within 45 min by transit', fmt(v.jobs_45min_transit / 1000) + 'k', d('jobs_45min_transit', x => fmt(x / 1000, 1) + 'k'))}
+     </div>
+     ${SUM.layers?.includes('verify_' + p.n) ? `<button class="btn" data-show="verify_${p.n}" style="margin-top:8px">Show on the map</button>` : ''}
+     <button class="btn" data-load="${p.n}" style="margin-top:8px">Open in the builder</button></div>`;
+  }
+  if (SUM.check?.length) {
+    h += `<h2>How close is the surrogate?</h2><p class="note">Surrogate estimate vs. the full model run for each picked package.</p><table><thead><tr><th>Package</th><th class="n">Transit share</th><th class="n">Delay (k veh-h)</th><th class="n">CO₂ (t/day)</th></tr></thead><tbody>` +
+      SUM.check.map(r => `<tr><td>${r.name.replace('best_', '★ ').replace('nsb_', 'max benefit ')}</td><td class="n">${pct(r.transit_share[0], 2)} / ${pct(r.transit_share[1], 2)}</td><td class="n">${fmt(r.road_delay[0] / 1000, 1)} / ${fmt(r.road_delay[1] / 1000, 1)}</td><td class="n">${fmt(r.co2[0])} / ${fmt(r.co2[1])}</td></tr>`).join('') + '</tbody></table>';
+  }
+  h += `<h2>Each option on its own</h2><p class="note">Full model runs, one option at a time, against today.</p>${singlesTable()}`;
+  $('#p-best').innerHTML = h;
+  $$('#p-best [data-show]').forEach(b => b.onclick = async () => { b.textContent = 'Loading…'; await loadScenario(b.dataset.show); await setView(b.dataset.show); b.textContent = 'Shown on the map'; if (innerWidth < 800) scrollTo(0, 0); });
+  $$('#p-best [data-load]').forEach(b => b.onclick = () => { S.spec = {...picks[b.dataset.load]}; $$('#tabs button')[1].click(); scenPane(); });
+  $$('#p-best circle[data-id]').forEach(c => c.onclick = () => $(`#p-best [data-load="${c.dataset.id}"]`)?.scrollIntoView({behavior: 'smooth', block: 'center'}));
+}
+function singlesTable() {
+  const rows = Object.values(SUM.scenarios).filter(r => r.name.startsWith('single_'));
+  const ref = SUM.scenarios.ref;
+  return `<div style="overflow-x:auto"><table><thead><tr><th>Option</th><th class="n">Boardings</th><th class="n">Delay</th><th class="n">CO₂ t/day</th><th class="n">Net public cost /yr</th><th class="n">Net benefit /yr</th></tr></thead><tbody>` +
+    rows.map(r => { const [k, lv] = Object.entries(r.spec)[0], v = r.vs_ref;
+      return `<tr><td>${SUM.options[k].label.split(' (')[0]}: ${SUM.options[k].levels[lv]}</td><td class="n">${r.boardings_total > ref.boardings_total ? '+' : '−'}${fmt(Math.abs(r.boardings_total - ref.boardings_total) / 1000, 1)}k</td>
+      <td class="n">${fmt((r.road_delay_veh_hours / ref.road_delay_veh_hours - 1) * 100, 1)}%</td><td class="n">${fmt(r.co2_t_day.total - ref.co2_t_day.total)}</td>
+      <td class="n">${money(v.net_public_cost_year)}</td><td class="n">${v.net_social_benefit_year != null ? money(v.net_social_benefit_year) : money(v.total_benefit_year - v.net_public_cost_year)}</td></tr>`; }).join('') + '</tbody></table></div>';
+}
+/* ---------- method ---------- */
+function methodPane() {
+  const v = SUM.validation;
+  const st = v.station_table.map(r => ({x: r.obs, y: r.model, label: `${r.name}: observed ${fmt(r.obs)}, model ${fmt(r.model)}`}));
+  const tw = v.town_table.map(r => ({x: r.acs_PT, y: r.model_PT, label: `${r.town}: ACS ${pct(r.acs_PT)}, model ${pct(r.model_PT)}`}));
+  const bus = v.bus_table.map(r => ({x: r.obs, y: r.model, label: `Route ${r.route}: observed ${fmt(r.obs)}, model ${fmt(r.model)}`}));
+  $('#p-method').innerHTML = `
+  <h2>What the model is</h2>
+  <p>An activity-based model of a weekday (Wednesday, January 2027 timetable) in MAPC's 22-town Inner Core. Each of 1.75 million synthetic residents has a full day of activities; 230,000 people come in to work from elsewhere. For every activity the model picks a place, for every home-based round trip a mode, and for every transit trip a path through the real MBTA timetable. Cars are loaded onto the main roads hour by hour with congestion; the steps repeat four times, with flows averaged across all rounds (method of successive averages) so that a policy's effect is not lost in noise (~6 min a scenario).</p>
+  <details><summary>Steps and data</summary><ol>
+  <li><b>Synthetic population</b> — ACS 2019–23 PUMS households re-weighted (iterative proportional updating) to ACS 2020–24 block-group totals: household size, income, cars, tenure, age, employment. Matches all published totals within ~0.2%.</li>
+  <li><b>Daily schedules</b> — 26,900 NHTS 2017 person-days from US metros with rail; post-COVID levels from NHTS 2022 (stay-home rates, 42% of workers at the workplace on a weekday) and ACS work-from-home by block group.</li>
+  <li><b>Workplaces and schools</b> — LEHD LODES 2022 home-to-work flows by block group; education jobs for schools and campuses.</li>
+  <li><b>Destination choice</b> for shopping, errands, meals, visits: job and population size terms × mode-choice accessibility, tuned to the NHTS trip length of urban Boston (5.5 km).</li>
+  <li><b>Tour mode choice</b> — multinomial logit over drive alone, shared ride, transit (walk or park-and-ride), bike, walk, taxi/ride-hail, school bus; time, wait, walk, transfers, fares (GTFS fare products), parking, car operating cost (AAA 2025: 24¢/mile) and values of time by income.</li>
+  <li><b>Transit</b> — RAPTOR routing on the MBTA GTFS for 16,689 weekday trips; every rider loaded onto vehicles.</li>
+  <li><b>Roads</b> — 7,400 km of OSM main roads, hourly equilibrium with BPR delay; traffic the model does not simulate (trucks, through trips, airport, visitors) is a calibrated background that responds to modelled traffic on each road.</li>
+  </ol></details>
+  <h2>Calibration</h2>
+  <table><tbody>
+  <tr><td>Work trips by transit (ACS)</td><td class="n">model 22.0%</td><td class="n">ACS 21.9%</td></tr>
+  <tr><td>Work trips driving alone</td><td class="n">52.7%</td><td class="n">52.9%</td></tr>
+  <tr><td>MBTA boardings (−10% for riders outside the model)</td><td class="n">957k</td><td class="n">947k</td></tr>
+  <tr><td>Bus share of bus + subway boardings</td><td class="n">41%</td><td class="n">41%</td></tr>
+  <tr><td>Rush-hour congestion (TomTom 2025)</td><td class="n">1.84×</td><td class="n">1.84×</td></tr>
+  </tbody></table>
+  <h2>Validation — data not used for tuning</h2>
+  <h3>Boardings by subway & Green Line station (r = ${v.stations.r})</h3>
+  ${scatter(st, {xl: 'Observed, Fall 2025', yl: 'Model', fx: v => fmt(v / 1000) + 'k', fy: v => fmt(v / 1000) + 'k', diag: true, title: 'Station boardings model vs observed', x1: 42000, y1: 42000})}
+  <h3>Transit share of commutes by town (r = ${v.town_mode.PT.r})</h3>
+  ${scatter(tw, {xl: 'ACS 2020–24', yl: 'Model', fx: v => pct(v, 0), fy: v => pct(v, 0), diag: true, title: 'Transit commute share by town', x1: .32, y1: .32})}
+  <h3>Boardings by bus route (r = ${v.bus_routes.r}, ${v.bus_table.length} routes)</h3>
+  ${scatter(bus, {xl: 'Observed, Fall 2025', yl: 'Model', fx: v => fmt(v / 1000) + 'k', fy: v => fmt(v / 1000) + 'k', diag: true, title: 'Bus route boardings', x1: 14000, y1: 14000})}
+  <p class="note">Average commute: model ${v.commute_time.model_mean} min, ACS ${v.commute_time.acs_mean} min. Transit use by hour: r = ${v.hourly.r}.</p>
+  <h2>How options are valued</h2>
+  <ul>
+   <li><b>Time and convenience</b>: change in each traveller's mode-choice accessibility (logsum), in dollars at $12–28 an hour by income.</li>
+   <li><b>Access-led GDP</b>: UK DfT method (TAG A2.4). Effective density of each workplace = jobs reachable, weighted by generalised minutes (time plus costs) by car and transit, mixed in today's mode shares in every scenario so that a switch to transit is not read as a loss; productivity elasticity 0.046 on $180,000 GDP per job. A road charge counts as a cost of reaching jobs, so the cordon lowers access-led GDP even as it cuts traffic.</li>
+   <li><b>CO₂</b>: cars 400 g/mile (EPA), buses and trains by vehicle-km, valued at $190 a tonne (US EPA social cost).</li>
+   <li><b>Public cost</b>: capital annualised over 30 years at 4% (10 years for buses and systems), operating cost per vehicle-hour from the National Transit Database (RY2025), less fare and charge revenue. Fare revenue is scaled to MBTA's actual yield (65% of the full single fare, after passes, transfers and reduced fares).</li>
+   <li>Fares and charges paid by Inner Core residents move money between travellers and the public purse, so the net benefit to society counts them once. People who live outside the Inner Core are left out on both sides: neither their time savings nor what they pay is counted.</li>
+  </ul>
+  <h2>Limits</h2>
+  <ul>
+   <li>Airport travellers, visitors and trips that stay outside the Inner Core are not simulated (Blue Line and Silver Line under-predicted).</li>
+   <li>No free traffic-count data: road congestion is tuned to TomTom's city-wide rush-hour index, not to counts on each road.</li>
+   <li>Background traffic (~60% of vehicle-km on main roads, much of it on highways) is not a choice model; it responds in proportion to modelled traffic.</li>
+   <li>Route choice ignores fares and crowding, so frequent buses may draw a few too many riders away from parallel subway lines; walking and cycling commutes are within ±25% by town.</li>
+   <li>Car ownership, home and job locations are held fixed except in the "homes near stations" option.</li>
+   <li>Costs are planning-level. Bus-lane, Urban Ring and congestion-charge capital costs are assumptions (see the scenario notes).</li>
+  </ul>
+  <h2>Sources</h2>
+  <p class="note">MBTA GTFS (Winter 2027) and Open Data Portal ridership (Fall 2025 rail by hour, Fall 2025 bus by trip and stop, monthly ridership Oct 2026, commuter rail daily) · US Census ACS 2020–24 (summary files), PUMS 2019–23, TIGER 2024 · LEHD LODES 8 (2022) · NHTS 2017 and 2022 · OpenStreetMap · MBTA Service Delivery Policy (2017) vehicle loads · TomTom Traffic Index 2025 · FTA National Transit Database (RY2025 costs) · AAA Your Driving Costs 2025 · EPA vehicle CO₂ · ISO-NE 2024 emissions · Boston MPO roadway pricing white paper (2025).</p>
+  <p class="note">Code: <a href="https://github.com/xu-cai/boston-map/tree/main/model">github.com/xu-cai/boston-map/model</a></p>`;
+}
+
+/* ---------- boot ---------- */
+$$('#tabs button').forEach(b => b.onclick = () => {
+  $$('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('.pane').forEach(p => p.hidden = p.id !== 'p-' + b.dataset.p);
+});
+$('#t').oninput = e => setT(+e.target.value);
+$('#play').onclick = () => { S.play = !S.play; $('#play').textContent = S.play ? '❚❚' : '▶'; $('#play').setAttribute('aria-label', S.play ? 'Pause' : 'Play the day'); };
+(async () => {
+  SUM = await fetch('data/summary.json').then(r => r.json());
+  ROADS = {};
+  [zonesGJ] = await Promise.all([fetch('data/zones.geojson').then(r => r.json()), loadScenario('ref')]);
+  zonesGJ.features.forEach(f => f.properties.zid = f.properties.zid);
+  todayPane(); scenPane(); bestPane(); methodPane();
+  map = new maplibregl.Map({container: 'map', style: style(), center: [-71.08, 42.355], zoom: 11.2, minZoom: 9, maxZoom: 17, attributionControl: {compact: true}, hash: false});
+  map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+  map.on('load', () => { addLayers(); setT(480); });
+  requestAnimationFrame(loop);
+  window.__test = {S, SUM, setT, map: () => map};
+})();
+</script>
+</body>
+</html>
