@@ -1,0 +1,1845 @@
+{
+ "town_mode": {
+  "PT": {
+   "r": 0.937,
+   "r2": 0.878,
+   "rmse_pct": 16.1,
+   "total_ratio": 1.043
+  },
+  "DA": {
+   "r": 0.979,
+   "r2": 0.958,
+   "rmse_pct": 5.1,
+   "total_ratio": 0.991
+  },
+  "WK": {
+   "r": 0.938,
+   "r2": 0.88,
+   "rmse_pct": 49.3,
+   "total_ratio": 1.24
+  },
+  "BK": {
+   "r": 0.835,
+   "r2": 0.696,
+   "rmse_pct": 75.5,
+   "total_ratio": 0.79
+  }
+ },
+ "town_table": [
+  {
+   "row_0": "Arlington",
+   "model_PT": 0.182,
+   "model_DA": 0.676,
+   "model_WK": 0.048,
+   "model_BK": 0.012,
+   "acs_PT": 0.169,
+   "acs_DA": 0.665,
+   "acs_WK": 0.03,
+   "acs_BK": 0.071
+  },
+  {
+   "row_0": "Belmont",
+   "model_PT": 0.171,
+   "model_DA": 0.669,
+   "model_WK": 0.058,
+   "model_BK": 0.019,
+   "acs_PT": 0.136,
+   "acs_DA": 0.703,
+   "acs_WK": 0.032,
+   "acs_BK": 0.049
+  },
+  {
+   "row_0": "Boston",
+   "model_PT": 0.276,
+   "model_DA": 0.417,
+   "model_WK": 0.146,
+   "model_BK": 0.04,
+   "acs_PT": 0.288,
+   "acs_DA": 0.419,
+   "acs_WK": 0.171,
+   "acs_BK": 0.028
+  },
+  {
+   "row_0": "Brookline",
+   "model_PT": 0.253,
+   "model_DA": 0.411,
+   "model_WK": 0.159,
+   "model_BK": 0.06,
+   "acs_PT": 0.259,
+   "acs_DA": 0.406,
+   "acs_WK": 0.213,
+   "acs_BK": 0.058
+  },
+  {
+   "row_0": "Cambridge",
+   "model_PT": 0.273,
+   "model_DA": 0.31,
+   "model_WK": 0.227,
+   "model_BK": 0.072,
+   "acs_PT": 0.26,
+   "acs_DA": 0.285,
+   "acs_WK": 0.277,
+   "acs_BK": 0.112
+  },
+  {
+   "row_0": "Chelsea",
+   "model_PT": 0.245,
+   "model_DA": 0.508,
+   "model_WK": 0.108,
+   "model_BK": 0.014,
+   "acs_PT": 0.233,
+   "acs_DA": 0.515,
+   "acs_WK": 0.059,
+   "acs_BK": 0.004
+  },
+  {
+   "row_0": "Dedham",
+   "model_PT": 0.083,
+   "model_DA": 0.758,
+   "model_WK": 0.057,
+   "model_BK": 0.006,
+   "acs_PT": 0.069,
+   "acs_DA": 0.792,
+   "acs_WK": 0.027,
+   "acs_BK": 0.002
+  },
+  {
+   "row_0": "Everett",
+   "model_PT": 0.205,
+   "model_DA": 0.58,
+   "model_WK": 0.084,
+   "model_BK": 0.02,
+   "acs_PT": 0.181,
+   "acs_DA": 0.578,
+   "acs_WK": 0.039,
+   "acs_BK": 0.011
+  },
+  {
+   "row_0": "Lynn",
+   "model_PT": 0.069,
+   "model_DA": 0.715,
+   "model_WK": 0.093,
+   "model_BK": 0.006,
+   "acs_PT": 0.094,
+   "acs_DA": 0.721,
+   "acs_WK": 0.026,
+   "acs_BK": 0.002
+  },
+  {
+   "row_0": "Malden",
+   "model_PT": 0.237,
+   "model_DA": 0.606,
+   "model_WK": 0.052,
+   "model_BK": 0.01,
+   "acs_PT": 0.234,
+   "acs_DA": 0.527,
+   "acs_WK": 0.033,
+   "acs_BK": 0.007
+  },
+  {
+   "row_0": "Medford",
+   "model_PT": 0.195,
+   "model_DA": 0.635,
+   "model_WK": 0.061,
+   "model_BK": 0.02,
+   "acs_PT": 0.163,
+   "acs_DA": 0.661,
+   "acs_WK": 0.052,
+   "acs_BK": 0.028
+  },
+  {
+   "row_0": "Melrose",
+   "model_PT": 0.172,
+   "model_DA": 0.694,
+   "model_WK": 0.051,
+   "model_BK": 0.004,
+   "acs_PT": 0.177,
+   "acs_DA": 0.691,
+   "acs_WK": 0.025,
+   "acs_BK": 0.007
+  },
+  {
+   "row_0": "Milton",
+   "model_PT": 0.13,
+   "model_DA": 0.692,
+   "model_WK": 0.057,
+   "model_BK": 0.012,
+   "acs_PT": 0.11,
+   "acs_DA": 0.762,
+   "acs_WK": 0.042,
+   "acs_BK": 0.01
+  },
+  {
+   "row_0": "Needham",
+   "model_PT": 0.073,
+   "model_DA": 0.759,
+   "model_WK": 0.073,
+   "model_BK": 0.007,
+   "acs_PT": 0.112,
+   "acs_DA": 0.78,
+   "acs_WK": 0.033,
+   "acs_BK": 0.002
+  },
+  {
+   "row_0": "Newton",
+   "model_PT": 0.151,
+   "model_DA": 0.663,
+   "model_WK": 0.076,
+   "model_BK": 0.015,
+   "acs_PT": 0.114,
+   "acs_DA": 0.701,
+   "acs_WK": 0.072,
+   "acs_BK": 0.013
+  },
+  {
+   "row_0": "Quincy",
+   "model_PT": 0.207,
+   "model_DA": 0.634,
+   "model_WK": 0.057,
+   "model_BK": 0.006,
+   "acs_PT": 0.207,
+   "acs_DA": 0.636,
+   "acs_WK": 0.032,
+   "acs_BK": 0.002
+  },
+  {
+   "row_0": "Revere",
+   "model_PT": 0.208,
+   "model_DA": 0.634,
+   "model_WK": 0.047,
+   "model_BK": 0.007,
+   "acs_PT": 0.24,
+   "acs_DA": 0.584,
+   "acs_WK": 0.02,
+   "acs_BK": 0.004
+  },
+  {
+   "row_0": "Saugus",
+   "model_PT": 0.067,
+   "model_DA": 0.8,
+   "model_WK": 0.049,
+   "model_BK": 0.004,
+   "acs_PT": 0.028,
+   "acs_DA": 0.837,
+   "acs_WK": 0.028,
+   "acs_BK": 0.002
+  },
+  {
+   "row_0": "Somerville",
+   "model_PT": 0.277,
+   "model_DA": 0.457,
+   "model_WK": 0.107,
+   "model_BK": 0.052,
+   "acs_PT": 0.281,
+   "acs_DA": 0.435,
+   "acs_WK": 0.124,
+   "acs_BK": 0.079
+  },
+  {
+   "row_0": "Waltham",
+   "model_PT": 0.063,
+   "model_DA": 0.686,
+   "model_WK": 0.122,
+   "model_BK": 0.013,
+   "acs_PT": 0.06,
+   "acs_DA": 0.699,
+   "acs_WK": 0.082,
+   "acs_BK": 0.011
+  },
+  {
+   "row_0": "Watertown",
+   "model_PT": 0.163,
+   "model_DA": 0.672,
+   "model_WK": 0.069,
+   "model_BK": 0.019,
+   "acs_PT": 0.093,
+   "acs_DA": 0.701,
+   "acs_WK": 0.062,
+   "acs_BK": 0.031
+  },
+  {
+   "row_0": "Winthrop",
+   "model_PT": 0.173,
+   "model_DA": 0.651,
+   "model_WK": 0.07,
+   "model_BK": 0.006,
+   "acs_PT": 0.207,
+   "acs_DA": 0.646,
+   "acs_WK": 0.031,
+   "acs_BK": 0.003
+  }
+ ],
+ "stations": {
+  "r": 0.939,
+  "r2": 0.882,
+  "rmse_pct": 58.1,
+  "total_ratio": 1.064
+ },
+ "station_table": [
+  {
+   "id": "place-dwnxg",
+   "model": 32897.0,
+   "obs": 40299.0,
+   "name": "Downtown Crossing"
+  },
+  {
+   "id": "place-pktrm",
+   "model": 25639.0,
+   "obs": 39104.0,
+   "name": "Park Street"
+  },
+  {
+   "id": "place-state",
+   "model": 20939.0,
+   "obs": 24756.0,
+   "name": "State"
+  },
+  {
+   "id": "place-gover",
+   "model": 16892.0,
+   "obs": 23693.0,
+   "name": "Government Center"
+  },
+  {
+   "id": "place-sstat",
+   "model": 14804.0,
+   "obs": 17719.0,
+   "name": "South Station"
+  },
+  {
+   "id": "place-north",
+   "model": 20008.0,
+   "obs": 17583.0,
+   "name": "North Station"
+  },
+  {
+   "id": "place-bbsta",
+   "model": 19440.0,
+   "obs": 13416.0,
+   "name": "Back Bay"
+  },
+  {
+   "id": "place-harsq",
+   "model": 13877.0,
+   "obs": 12981.0,
+   "name": "Harvard"
+  },
+  {
+   "id": "place-knncl",
+   "model": 12310.0,
+   "obs": 11276.0,
+   "name": "Kendall/MIT"
+  },
+  {
+   "id": "place-cntsq",
+   "model": 10983.0,
+   "obs": 10395.0,
+   "name": "Central"
+  },
+  {
+   "id": "place-mvbcl",
+   "model": 3930.0,
+   "obs": 9592.0,
+   "name": "Maverick"
+  },
+  {
+   "id": "place-forhl",
+   "model": 13924.0,
+   "obs": 9486.0,
+   "name": "Forest Hills"
+  },
+  {
+   "id": "place-haecl",
+   "model": 6396.0,
+   "obs": 9256.0,
+   "name": "Haymarket"
+  },
+  {
+   "id": "place-rugg",
+   "model": 11997.0,
+   "obs": 9105.0,
+   "name": "Ruggles"
+  },
+  {
+   "id": "place-chmnl",
+   "model": 7427.0,
+   "obs": 8423.0,
+   "name": "Charles/MGH"
+  },
+  {
+   "id": "place-coecl",
+   "model": 9641.0,
+   "obs": 8376.0,
+   "name": "Copley"
+  },
+  {
+   "id": "place-jfk",
+   "model": 5298.0,
+   "obs": 8030.0,
+   "name": "JFK/UMass"
+  },
+  {
+   "id": "place-aport",
+   "model": 4996.0,
+   "obs": 7740.0,
+   "name": "Airport"
+  },
+  {
+   "id": "place-mlmnl",
+   "model": 7224.0,
+   "obs": 7586.0,
+   "name": "Malden Center"
+  },
+  {
+   "id": "place-alfcl",
+   "model": 9307.0,
+   "obs": 7211.0,
+   "name": "Alewife"
+  },
+  {
+   "id": "place-asmnl",
+   "model": 5243.0,
+   "obs": 6356.0,
+   "name": "Ashmont"
+  },
+  {
+   "id": "place-hymnl",
+   "model": 5188.0,
+   "obs": 6249.0,
+   "name": "Hynes Convention Center"
+  },
+  {
+   "id": "place-davis",
+   "model": 6577.0,
+   "obs": 5919.0,
+   "name": "Davis"
+  },
+  {
+   "id": "place-tumnl",
+   "model": 9678.0,
+   "obs": 5540.0,
+   "name": "Tufts Medical Center"
+  },
+  {
+   "id": "place-portr",
+   "model": 7137.0,
+   "obs": 5169.0,
+   "name": "Porter"
+  },
+  {
+   "id": "place-welln",
+   "model": 4576.0,
+   "obs": 5017.0,
+   "name": "Wellington"
+  },
+  {
+   "id": "place-chncl",
+   "model": 3192.0,
+   "obs": 4985.0,
+   "name": "Chinatown"
+  },
+  {
+   "id": "place-wondl",
+   "model": 3002.0,
+   "obs": 4969.0,
+   "name": "Wonderland"
+  },
+  {
+   "id": "place-sull",
+   "model": 6288.0,
+   "obs": 4936.0,
+   "name": "Sullivan Square"
+  },
+  {
+   "id": "place-astao",
+   "model": 4663.0,
+   "obs": 4891.0,
+   "name": "Assembly"
+  },
+  {
+   "id": "place-qnctr",
+   "model": 4780.0,
+   "obs": 4880.0,
+   "name": "Quincy Center"
+  },
+  {
+   "id": "place-masta",
+   "model": 6063.0,
+   "obs": 4786.0,
+   "name": "Massachusetts Avenue"
+  },
+  {
+   "id": "place-armnl",
+   "model": 3903.0,
+   "obs": 4714.0,
+   "name": "Arlington"
+  },
+  {
+   "id": "place-andrw",
+   "model": 4463.0,
+   "obs": 4523.0,
+   "name": "Andrew"
+  },
+  {
+   "id": "place-jaksn",
+   "model": 4272.0,
+   "obs": 4474.0,
+   "name": "Jackson Square"
+  },
+  {
+   "id": "place-kencl",
+   "model": 4076.0,
+   "obs": 4424.0,
+   "name": "Kenmore"
+  },
+  {
+   "id": "place-ogmnl",
+   "model": 9726.0,
+   "obs": 4396.0,
+   "name": "Oak Grove"
+  },
+  {
+   "id": "place-rcmnl",
+   "model": 7427.0,
+   "obs": 4369.0,
+   "name": "Roxbury Crossing"
+  },
+  {
+   "id": "place-brdwy",
+   "model": 6234.0,
+   "obs": 4319.0,
+   "name": "Broadway"
+  },
+  {
+   "id": "place-boyls",
+   "model": 3940.0,
+   "obs": 4315.0,
+   "name": "Boylston"
+  },
+  {
+   "id": "place-ccmnl",
+   "model": 4223.0,
+   "obs": 4072.0,
+   "name": "Community College"
+  },
+  {
+   "id": "place-orhte",
+   "model": 3284.0,
+   "obs": 4051.0,
+   "name": "Orient Heights"
+  },
+  {
+   "id": "place-nqncy",
+   "model": 3906.0,
+   "obs": 4010.0,
+   "name": "North Quincy"
+  },
+  {
+   "id": "place-aqucl",
+   "model": 1482.0,
+   "obs": 3876.0,
+   "name": "Aquarium"
+  },
+  {
+   "id": "place-fldcr",
+   "model": 2769.0,
+   "obs": 3630.0,
+   "name": "Fields Corner"
+  },
+  {
+   "id": "place-wlsta",
+   "model": 3763.0,
+   "obs": 3342.0,
+   "name": "Wollaston"
+  },
+  {
+   "id": "place-bmmnl",
+   "model": 1989.0,
+   "obs": 3198.0,
+   "name": "Beachmont"
+  },
+  {
+   "id": "place-brntn",
+   "model": 7472.0,
+   "obs": 3151.0,
+   "name": "Braintree"
+  },
+  {
+   "id": "place-rbmnl",
+   "model": 2154.0,
+   "obs": 2927.0,
+   "name": "Revere Beach"
+  },
+  {
+   "id": "place-grnst",
+   "model": 2975.0,
+   "obs": 2583.0,
+   "name": "Green Street"
+  },
+  {
+   "id": "place-sbmnl",
+   "model": 3144.0,
+   "obs": 2515.0,
+   "name": "Stony Brook"
+  },
+  {
+   "id": "place-prmnl",
+   "model": 2988.0,
+   "obs": 2248.0,
+   "name": "Prudential"
+  },
+  {
+   "id": "place-qamnl",
+   "model": 2720.0,
+   "obs": 2138.0,
+   "name": "Quincy Adams"
+  },
+  {
+   "id": "place-bomnl",
+   "model": 3231.0,
+   "obs": 2056.0,
+   "name": "Bowdoin"
+  },
+  {
+   "id": "place-shmnl",
+   "model": 3231.0,
+   "obs": 1858.0,
+   "name": "Savin Hill"
+  },
+  {
+   "id": "place-wimnl",
+   "model": 1730.0,
+   "obs": 1757.0,
+   "name": "Wood Island"
+  },
+  {
+   "id": "place-smmnl",
+   "model": 2461.0,
+   "obs": 1634.0,
+   "name": "Shawmut"
+  },
+  {
+   "id": "place-lech",
+   "model": 2118.0,
+   "obs": 1481.0,
+   "name": "Lechmere"
+  },
+  {
+   "id": "place-mdftf",
+   "model": 3074.0,
+   "obs": 1326.0,
+   "name": "Medford/Tufts"
+  },
+  {
+   "id": "place-gilmn",
+   "model": 2326.0,
+   "obs": 1255.0,
+   "name": "Gilman Square"
+  },
+  {
+   "id": "place-cool",
+   "model": 890.0,
+   "obs": 957.0,
+   "name": "Coolidge Corner"
+  },
+  {
+   "id": "place-harvd",
+   "model": 945.0,
+   "obs": 880.0,
+   "name": "Harvard Avenue"
+  },
+  {
+   "id": "place-river",
+   "model": 1707.0,
+   "obs": 795.0,
+   "name": "Riverside"
+  },
+  {
+   "id": "place-sdmnl",
+   "model": 389.0,
+   "obs": 780.0,
+   "name": "Suffolk Downs"
+  },
+  {
+   "id": "place-spmnl",
+   "model": 2556.0,
+   "obs": 738.0,
+   "name": "Science Park/West End"
+  },
+  {
+   "id": "place-brmnl",
+   "model": 420.0,
+   "obs": 646.0,
+   "name": "Brigham Circle"
+  },
+  {
+   "id": "place-brico",
+   "model": 906.0,
+   "obs": 638.0,
+   "name": "Packard's Corner"
+  },
+  {
+   "id": "place-wascm",
+   "model": 1001.0,
+   "obs": 624.0,
+   "name": "Washington Street"
+  },
+  {
+   "id": "place-nuniv",
+   "model": 1174.0,
+   "obs": 608.0,
+   "name": "Northeastern University"
+  },
+  {
+   "id": "place-alsgr",
+   "model": 507.0,
+   "obs": 599.0,
+   "name": "Allston Street"
+  },
+  {
+   "id": "place-wrnst",
+   "model": 896.0,
+   "obs": 591.0,
+   "name": "Warren Street"
+  },
+  {
+   "id": "place-grigg",
+   "model": 834.0,
+   "obs": 577.0,
+   "name": "Griggs Street"
+  },
+  {
+   "id": "place-lngmd",
+   "model": 432.0,
+   "obs": 574.0,
+   "name": "Longwood Medical Area"
+  },
+  {
+   "id": "place-balsq",
+   "model": 1680.0,
+   "obs": 573.0,
+   "name": "Ball Square"
+  },
+  {
+   "id": "place-sthld",
+   "model": 571.0,
+   "obs": 563.0,
+   "name": "Sutherland Road"
+  },
+  {
+   "id": "place-mfa",
+   "model": 482.0,
+   "obs": 520.0,
+   "name": "Museum of Fine Arts"
+  },
+  {
+   "id": "place-bvmnl",
+   "model": 2834.0,
+   "obs": 511.0,
+   "name": "Brookline Village"
+  },
+  {
+   "id": "place-chswk",
+   "model": 493.0,
+   "obs": 510.0,
+   "name": "Chiswick Road"
+  },
+  {
+   "id": "place-chill",
+   "model": 402.0,
+   "obs": 498.0,
+   "name": "Chestnut Hill Avenue"
+  },
+  {
+   "id": "place-bucen",
+   "model": 679.0,
+   "obs": 493.0,
+   "name": "Boston University Central"
+  },
+  {
+   "id": "place-rvrwy",
+   "model": 371.0,
+   "obs": 487.0,
+   "name": "Riverway"
+  },
+  {
+   "id": "place-buest",
+   "model": 439.0,
+   "obs": 474.0,
+   "name": "Boston University East"
+  },
+  {
+   "id": "place-bland",
+   "model": 847.0,
+   "obs": 463.0,
+   "name": "Blandford Street"
+  },
+  {
+   "id": "place-unsqu",
+   "model": 2096.0,
+   "obs": 457.0,
+   "name": "Union Square"
+  },
+  {
+   "id": "place-sougr",
+   "model": 427.0,
+   "obs": 450.0,
+   "name": "South Street"
+  },
+  {
+   "id": "place-stpul",
+   "model": 640.0,
+   "obs": 434.0,
+   "name": "Saint Paul Street"
+  },
+  {
+   "id": "place-mgngl",
+   "model": 1562.0,
+   "obs": 430.0,
+   "name": "Magoun Square"
+  },
+  {
+   "id": "place-smary",
+   "model": 1049.0,
+   "obs": 429.0,
+   "name": "Saint Mary's Street"
+  },
+  {
+   "id": "place-lake",
+   "model": 1592.0,
+   "obs": 428.0,
+   "name": "Boston College"
+  },
+  {
+   "id": "place-fenwy",
+   "model": 2374.0,
+   "obs": 419.0,
+   "name": "Fenway"
+  },
+  {
+   "id": "place-longw",
+   "model": 6843.0,
+   "obs": 417.0,
+   "name": "Longwood"
+  },
+  {
+   "id": "place-mispk",
+   "model": 786.0,
+   "obs": 416.0,
+   "name": "Mission Park"
+  },
+  {
+   "id": "place-babck",
+   "model": 4299.0,
+   "obs": 388.0,
+   "name": "Babcock Street"
+  },
+  {
+   "id": "place-bcnwa",
+   "model": 553.0,
+   "obs": 385.0,
+   "name": "Washington Square"
+  },
+  {
+   "id": "place-amory",
+   "model": 787.0,
+   "obs": 382.0,
+   "name": "Amory Street"
+  },
+  {
+   "id": "place-sumav",
+   "model": 824.0,
+   "obs": 348.0,
+   "name": "Summit Avenue"
+  },
+  {
+   "id": "place-rsmnl",
+   "model": 1991.0,
+   "obs": 338.0,
+   "name": "Reservoir"
+  },
+  {
+   "id": "place-tapst",
+   "model": 275.0,
+   "obs": 336.0,
+   "name": "Tappan Street"
+  },
+  {
+   "id": "place-bcnfd",
+   "model": 1914.0,
+   "obs": 319.0,
+   "name": "Beaconsfield"
+  },
+  {
+   "id": "place-newto",
+   "model": 928.0,
+   "obs": 317.0,
+   "name": "Newton Centre"
+  },
+  {
+   "id": "place-chhil",
+   "model": 1211.0,
+   "obs": 312.0,
+   "name": "Chestnut Hill"
+  },
+  {
+   "id": "place-brkhl",
+   "model": 2286.0,
+   "obs": 308.0,
+   "name": "Brookline Hills"
+  },
+  {
+   "id": "place-fenwd",
+   "model": 1748.0,
+   "obs": 297.0,
+   "name": "Fenwood Road"
+  },
+  {
+   "id": "place-engav",
+   "model": 231.0,
+   "obs": 295.0,
+   "name": "Englewood Avenue"
+  },
+  {
+   "id": "place-kntst",
+   "model": 351.0,
+   "obs": 275.0,
+   "name": "Kent Street"
+  },
+  {
+   "id": "place-newtn",
+   "model": 894.0,
+   "obs": 272.0,
+   "name": "Newton Highlands"
+  },
+  {
+   "id": "place-denrd",
+   "model": 244.0,
+   "obs": 266.0,
+   "name": "Dean Road"
+  },
+  {
+   "id": "place-clmnl",
+   "model": 569.0,
+   "obs": 265.0,
+   "name": "Cleveland Circle"
+  },
+  {
+   "id": "place-bndhl",
+   "model": 1104.0,
+   "obs": 242.0,
+   "name": "Brandon Hall"
+  },
+  {
+   "id": "place-hwsst",
+   "model": 397.0,
+   "obs": 216.0,
+   "name": "Hawes Street"
+  },
+  {
+   "id": "place-esomr",
+   "model": 1346.0,
+   "obs": 215.0,
+   "name": "East Somerville"
+  },
+  {
+   "id": "place-eliot",
+   "model": 1049.0,
+   "obs": 215.0,
+   "name": "Eliot"
+  },
+  {
+   "id": "place-bckhl",
+   "model": 322.0,
+   "obs": 199.0,
+   "name": "Back of the Hill"
+  },
+  {
+   "id": "place-hsmnl",
+   "model": 648.0,
+   "obs": 178.0,
+   "name": "Heath Street"
+  },
+  {
+   "id": "place-waban",
+   "model": 692.0,
+   "obs": 178.0,
+   "name": "Waban"
+  },
+  {
+   "id": "place-woodl",
+   "model": 516.0,
+   "obs": 172.0,
+   "name": "Woodland"
+  }
+ ],
+ "bus_routes": {
+  "r": 0.888,
+  "r2": 0.789,
+  "rmse_pct": 56.5,
+  "total_ratio": 1.078
+ },
+ "bus_table": [
+  {
+   "route": "66",
+   "model": 10834.0,
+   "obs": 13352.0
+  },
+  {
+   "route": "116",
+   "model": 6041.0,
+   "obs": 11898.0
+  },
+  {
+   "route": "23",
+   "model": 12265.0,
+   "obs": 11727.0
+  },
+  {
+   "route": "28",
+   "model": 9320.0,
+   "obs": 10894.0
+  },
+  {
+   "route": "1",
+   "model": 10716.0,
+   "obs": 9927.0
+  },
+  {
+   "route": "743",
+   "model": 7561.0,
+   "obs": 9068.0
+  },
+  {
+   "route": "111",
+   "model": 11274.0,
+   "obs": 8971.0
+  },
+  {
+   "route": "39",
+   "model": 8450.0,
+   "obs": 8840.0
+  },
+  {
+   "route": "57",
+   "model": 9269.0,
+   "obs": 8576.0
+  },
+  {
+   "route": "109",
+   "model": 8470.0,
+   "obs": 8075.0
+  },
+  {
+   "route": "22",
+   "model": 4187.0,
+   "obs": 7659.0
+  },
+  {
+   "route": "749",
+   "model": 2819.0,
+   "obs": 7254.0
+  },
+  {
+   "route": "32",
+   "model": 8440.0,
+   "obs": 6907.0
+  },
+  {
+   "route": "15",
+   "model": 4579.0,
+   "obs": 6578.0
+  },
+  {
+   "route": "741",
+   "model": 2273.0,
+   "obs": 6504.0
+  },
+  {
+   "route": "16",
+   "model": 5057.0,
+   "obs": 6497.0
+  },
+  {
+   "route": "104",
+   "model": 6267.0,
+   "obs": 5384.0
+  },
+  {
+   "route": "110",
+   "model": 8221.0,
+   "obs": 5102.0
+  },
+  {
+   "route": "70",
+   "model": 7280.0,
+   "obs": 5065.0
+  },
+  {
+   "route": "77",
+   "model": 7222.0,
+   "obs": 4997.0
+  },
+  {
+   "route": "9",
+   "model": 5845.0,
+   "obs": 4948.0
+  },
+  {
+   "route": "751",
+   "model": 2390.0,
+   "obs": 4741.0
+  },
+  {
+   "route": "47",
+   "model": 6491.0,
+   "obs": 4330.0
+  },
+  {
+   "route": "21",
+   "model": 4774.0,
+   "obs": 4169.0
+  },
+  {
+   "route": "742",
+   "model": 4234.0,
+   "obs": 3741.0
+  },
+  {
+   "route": "455",
+   "model": 2752.0,
+   "obs": 3720.0
+  },
+  {
+   "route": "86",
+   "model": 4868.0,
+   "obs": 3577.0
+  },
+  {
+   "route": "31",
+   "model": 4213.0,
+   "obs": 3405.0
+  },
+  {
+   "route": "73",
+   "model": 4850.0,
+   "obs": 3172.0
+  },
+  {
+   "route": "7",
+   "model": 4161.0,
+   "obs": 3083.0
+  },
+  {
+   "route": "71",
+   "model": 4443.0,
+   "obs": 2950.0
+  },
+  {
+   "route": "101",
+   "model": 3763.0,
+   "obs": 2850.0
+  },
+  {
+   "route": "8",
+   "model": 3132.0,
+   "obs": 2825.0
+  },
+  {
+   "route": "65",
+   "model": 7595.0,
+   "obs": 2640.0
+  },
+  {
+   "route": "44",
+   "model": 1302.0,
+   "obs": 2538.0
+  },
+  {
+   "route": "10",
+   "model": 3152.0,
+   "obs": 2447.0
+  },
+  {
+   "route": "87",
+   "model": 3203.0,
+   "obs": 2388.0
+  },
+  {
+   "route": "108",
+   "model": 3644.0,
+   "obs": 2378.0
+  },
+  {
+   "route": "19",
+   "model": 1742.0,
+   "obs": 2333.0
+  },
+  {
+   "route": "120",
+   "model": 447.0,
+   "obs": 2246.0
+  },
+  {
+   "route": "89",
+   "model": 2042.0,
+   "obs": 2137.0
+  },
+  {
+   "route": "34",
+   "model": 2179.0,
+   "obs": 2088.0
+  },
+  {
+   "route": "36",
+   "model": 2276.0,
+   "obs": 2015.0
+  },
+  {
+   "route": "69",
+   "model": 2182.0,
+   "obs": 1994.0
+  },
+  {
+   "route": "24",
+   "model": 944.0,
+   "obs": 1983.0
+  },
+  {
+   "route": "45",
+   "model": 912.0,
+   "obs": 1982.0
+  },
+  {
+   "route": "93",
+   "model": 1245.0,
+   "obs": 1975.0
+  },
+  {
+   "route": "88",
+   "model": 2527.0,
+   "obs": 1866.0
+  },
+  {
+   "route": "240",
+   "model": 811.0,
+   "obs": 1865.0
+  },
+  {
+   "route": "42",
+   "model": 1032.0,
+   "obs": 1849.0
+  },
+  {
+   "route": "106",
+   "model": 2337.0,
+   "obs": 1842.0
+  },
+  {
+   "route": "450",
+   "model": 2702.0,
+   "obs": 1796.0
+  },
+  {
+   "route": "30",
+   "model": 1164.0,
+   "obs": 1788.0
+  },
+  {
+   "route": "11",
+   "model": 1617.0,
+   "obs": 1651.0
+  },
+  {
+   "route": "216",
+   "model": 2411.0,
+   "obs": 1557.0
+  },
+  {
+   "route": "35",
+   "model": 1534.0,
+   "obs": 1541.0
+  },
+  {
+   "route": "17",
+   "model": 1493.0,
+   "obs": 1531.0
+  },
+  {
+   "route": "442",
+   "model": 1465.0,
+   "obs": 1502.0
+  },
+  {
+   "route": "426",
+   "model": 2023.0,
+   "obs": 1453.0
+  },
+  {
+   "route": "225",
+   "model": 1325.0,
+   "obs": 1451.0
+  },
+  {
+   "route": "64",
+   "model": 3766.0,
+   "obs": 1437.0
+  },
+  {
+   "route": "429",
+   "model": 1355.0,
+   "obs": 1349.0
+  },
+  {
+   "route": "41",
+   "model": 1560.0,
+   "obs": 1314.0
+  },
+  {
+   "route": "215",
+   "model": 2273.0,
+   "obs": 1304.0
+  },
+  {
+   "route": "51",
+   "model": 1675.0,
+   "obs": 1294.0
+  },
+  {
+   "route": "712",
+   "model": 1545.0,
+   "obs": 1270.0
+  },
+  {
+   "route": "134",
+   "model": 513.0,
+   "obs": 1250.0
+  },
+  {
+   "route": "29",
+   "model": 1391.0,
+   "obs": 1249.0
+  },
+  {
+   "route": "441",
+   "model": 1226.0,
+   "obs": 1218.0
+  },
+  {
+   "route": "137",
+   "model": 1255.0,
+   "obs": 1206.0
+  },
+  {
+   "route": "78",
+   "model": 1431.0,
+   "obs": 1194.0
+  },
+  {
+   "route": "350",
+   "model": 900.0,
+   "obs": 1192.0
+  },
+  {
+   "route": "746",
+   "model": 363.0,
+   "obs": 1175.0
+  },
+  {
+   "route": "504",
+   "model": 2368.0,
+   "obs": 1169.0
+  },
+  {
+   "route": "95",
+   "model": 1684.0,
+   "obs": 1162.0
+  },
+  {
+   "route": "33",
+   "model": 985.0,
+   "obs": 1146.0
+  },
+  {
+   "route": "119",
+   "model": 737.0,
+   "obs": 1143.0
+  },
+  {
+   "route": "501",
+   "model": 2088.0,
+   "obs": 1140.0
+  },
+  {
+   "route": "238",
+   "model": 742.0,
+   "obs": 1129.0
+  },
+  {
+   "route": "74",
+   "model": 1299.0,
+   "obs": 1106.0
+  },
+  {
+   "route": "75",
+   "model": 1561.0,
+   "obs": 1094.0
+  },
+  {
+   "route": "40",
+   "model": 865.0,
+   "obs": 1088.0
+  },
+  {
+   "route": "96",
+   "model": 2454.0,
+   "obs": 1084.0
+  },
+  {
+   "route": "220",
+   "model": 1067.0,
+   "obs": 1050.0
+  },
+  {
+   "route": "411",
+   "model": 1388.0,
+   "obs": 1020.0
+  },
+  {
+   "route": "14",
+   "model": 895.0,
+   "obs": 1002.0
+  },
+  {
+   "route": "713",
+   "model": 1389.0,
+   "obs": 996.0
+  },
+  {
+   "route": "60",
+   "model": 1448.0,
+   "obs": 994.0
+  },
+  {
+   "route": "83",
+   "model": 1807.0,
+   "obs": 988.0
+  },
+  {
+   "route": "59",
+   "model": 2478.0,
+   "obs": 978.0
+  },
+  {
+   "route": "37",
+   "model": 1458.0,
+   "obs": 970.0
+  },
+  {
+   "route": "222",
+   "model": 1164.0,
+   "obs": 938.0
+  },
+  {
+   "route": "708",
+   "model": 1973.0,
+   "obs": 926.0
+  },
+  {
+   "route": "50",
+   "model": 1100.0,
+   "obs": 911.0
+  },
+  {
+   "route": "430",
+   "model": 1692.0,
+   "obs": 896.0
+  },
+  {
+   "route": "435",
+   "model": 859.0,
+   "obs": 886.0
+  },
+  {
+   "route": "230",
+   "model": 252.0,
+   "obs": 832.0
+  },
+  {
+   "route": "94",
+   "model": 1688.0,
+   "obs": 814.0
+  },
+  {
+   "route": "112",
+   "model": 1251.0,
+   "obs": 765.0
+  },
+  {
+   "route": "99",
+   "model": 1259.0,
+   "obs": 742.0
+  },
+  {
+   "route": "91",
+   "model": 840.0,
+   "obs": 740.0
+  },
+  {
+   "route": "132",
+   "model": 712.0,
+   "obs": 734.0
+  },
+  {
+   "route": "62",
+   "model": 1144.0,
+   "obs": 732.0
+  },
+  {
+   "route": "100",
+   "model": 1406.0,
+   "obs": 716.0
+  },
+  {
+   "route": "105",
+   "model": 786.0,
+   "obs": 694.0
+  },
+  {
+   "route": "97",
+   "model": 677.0,
+   "obs": 692.0
+  },
+  {
+   "route": "26",
+   "model": 395.0,
+   "obs": 682.0
+  },
+  {
+   "route": "354",
+   "model": 323.0,
+   "obs": 660.0
+  },
+  {
+   "route": "436",
+   "model": 922.0,
+   "obs": 638.0
+  },
+  {
+   "route": "38",
+   "model": 856.0,
+   "obs": 638.0
+  },
+  {
+   "route": "210",
+   "model": 821.0,
+   "obs": 636.0
+  },
+  {
+   "route": "211",
+   "model": 1223.0,
+   "obs": 634.0
+  },
+  {
+   "route": "226",
+   "model": 26.0,
+   "obs": 625.0
+  },
+  {
+   "route": "80",
+   "model": 1456.0,
+   "obs": 619.0
+  },
+  {
+   "route": "90",
+   "model": 690.0,
+   "obs": 588.0
+  },
+  {
+   "route": "92",
+   "model": 477.0,
+   "obs": 531.0
+  },
+  {
+   "route": "553",
+   "model": 1494.0,
+   "obs": 530.0
+  },
+  {
+   "route": "505",
+   "model": 1160.0,
+   "obs": 488.0
+  },
+  {
+   "route": "76",
+   "model": 646.0,
+   "obs": 444.0
+  },
+  {
+   "route": "201",
+   "model": 581.0,
+   "obs": 443.0
+  },
+  {
+   "route": "67",
+   "model": 915.0,
+   "obs": 385.0
+  },
+  {
+   "route": "68",
+   "model": 511.0,
+   "obs": 382.0
+  },
+  {
+   "route": "236",
+   "model": 138.0,
+   "obs": 364.0
+  },
+  {
+   "route": "61",
+   "model": 487.0,
+   "obs": 360.0
+  },
+  {
+   "route": "4",
+   "model": 1013.0,
+   "obs": 329.0
+  },
+  {
+   "route": "52",
+   "model": 984.0,
+   "obs": 321.0
+  },
+  {
+   "route": "43",
+   "model": 491.0,
+   "obs": 321.0
+  },
+  {
+   "route": "131",
+   "model": 1131.0,
+   "obs": 312.0
+  },
+  {
+   "route": "424",
+   "model": 725.0,
+   "obs": 308.0
+  },
+  {
+   "route": "114",
+   "model": 153.0,
+   "obs": 307.0
+  },
+  {
+   "route": "121",
+   "model": 62.0,
+   "obs": 271.0
+  },
+  {
+   "route": "217",
+   "model": 223.0,
+   "obs": 238.0
+  },
+  {
+   "route": "18",
+   "model": 165.0,
+   "obs": 202.0
+  },
+  {
+   "route": "85",
+   "model": 3897.0,
+   "obs": 202.0
+  },
+  {
+   "route": "456",
+   "model": 163.0,
+   "obs": 143.0
+  },
+  {
+   "route": "428",
+   "model": 214.0,
+   "obs": 129.0
+  },
+  {
+   "route": "202",
+   "model": 291.0,
+   "obs": 124.0
+  },
+  {
+   "route": "556",
+   "model": 482.0,
+   "obs": 113.0
+  },
+  {
+   "route": "245",
+   "model": 923.0,
+   "obs": 110.0
+  },
+  {
+   "route": "558",
+   "model": 637.0,
+   "obs": 105.0
+  },
+  {
+   "route": "554",
+   "model": 374.0,
+   "obs": 101.0
+  },
+  {
+   "route": "439",
+   "model": 150.0,
+   "obs": 90.0
+  },
+  {
+   "route": "55",
+   "model": 352.0,
+   "obs": 78.0
+  },
+  {
+   "route": "451",
+   "model": 3.0,
+   "obs": 67.0
+  }
+ ],
+ "commute_time": {
+  "r": 0.714,
+  "r2": 0.509,
+  "rmse_pct": 7.3,
+  "total_ratio": 1.005,
+  "model_mean": 33.4,
+  "acs_mean": 33.3
+ },
+ "hourly": {
+  "r": 0.967,
+  "r2": 0.934,
+  "rmse_pct": 21.1,
+  "total_ratio": 1.0
+ },
+ "hourly_table": [
+  {
+   "hour": 0,
+   "model": 0.0,
+   "obs": 0.0075
+  },
+  {
+   "hour": 1,
+   "model": 0.0,
+   "obs": 0.0017
+  },
+  {
+   "hour": 2,
+   "model": 0.0,
+   "obs": 0.0004
+  },
+  {
+   "hour": 3,
+   "model": 0.0009,
+   "obs": 0.0
+  },
+  {
+   "hour": 4,
+   "model": 0.0059,
+   "obs": 0.0001
+  },
+  {
+   "hour": 5,
+   "model": 0.0185,
+   "obs": 0.0184
+  },
+  {
+   "hour": 6,
+   "model": 0.0496,
+   "obs": 0.0399
+  },
+  {
+   "hour": 7,
+   "model": 0.0999,
+   "obs": 0.0704
+  },
+  {
+   "hour": 8,
+   "model": 0.0866,
+   "obs": 0.0867
+  },
+  {
+   "hour": 9,
+   "model": 0.0431,
+   "obs": 0.0557
+  },
+  {
+   "hour": 10,
+   "model": 0.0351,
+   "obs": 0.0398
+  },
+  {
+   "hour": 11,
+   "model": 0.0398,
+   "obs": 0.0383
+  },
+  {
+   "hour": 12,
+   "model": 0.0496,
+   "obs": 0.0427
+  },
+  {
+   "hour": 13,
+   "model": 0.0462,
+   "obs": 0.0464
+  },
+  {
+   "hour": 14,
+   "model": 0.0658,
+   "obs": 0.0616
+  },
+  {
+   "hour": 15,
+   "model": 0.0775,
+   "obs": 0.0772
+  },
+  {
+   "hour": 16,
+   "model": 0.0871,
+   "obs": 0.0908
+  },
+  {
+   "hour": 17,
+   "model": 0.097,
+   "obs": 0.1004
+  },
+  {
+   "hour": 18,
+   "model": 0.0716,
+   "obs": 0.068
+  },
+  {
+   "hour": 19,
+   "model": 0.0496,
+   "obs": 0.0452
+  },
+  {
+   "hour": 20,
+   "model": 0.0344,
+   "obs": 0.0322
+  },
+  {
+   "hour": 21,
+   "model": 0.0205,
+   "obs": 0.0302
+  },
+  {
+   "hour": 22,
+   "model": 0.0142,
+   "obs": 0.0276
+  },
+  {
+   "hour": 23,
+   "model": 0.0072,
+   "obs": 0.019
+  },
+  {
+   "hour": 24,
+   "model": 0.0,
+   "obs": 0.0
+  }
+ ]
+}

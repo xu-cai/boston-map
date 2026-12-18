@@ -5,4 +5,22 @@
 __pycache__/
 .DS_Store
 /.venv-t/
-/work/
+/work/*
+# keep the small, necessary model files: run definitions, scripts, calibration and results
+!/work/*.json
+!/work/*.sh
+!/work/*.py
+!/work/calib.npz
+!/work/opt/
+!/work/scen/
+/work/scen/*
+!/work/scen/*.json
+!/work/base/
+/work/base/*
+!/work/base/validation.json
+!/work/p1/
+/work/p1/*
+!/work/p1/bus_corridors.csv
+/work/test2.json
+/work/t_*.py
+/work/after_singles.sh

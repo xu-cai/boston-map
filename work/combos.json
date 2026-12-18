@@ -1,0 +1,217 @@
+{
+"combo_00": {
+"fares": 1,
+"urban_ring": 1,
+"parking": 1,
+"tod": 1,
+"regional_rail": 2,
+"bus_lanes": 1
+},
+"combo_01": {
+"bus_freq": 2,
+"bike": 1,
+"rt_freq": 1,
+"cordon": 1,
+"bus_lanes": 1,
+"red_blue": 1,
+"regional_rail": 1,
+"parking": 1
+},
+"combo_02": {
+"tod": 2,
+"bike": 1,
+"bus_lanes": 2,
+"fares": 1,
+"red_blue": 1,
+"parking": 1
+},
+"combo_03": {
+"red_blue": 1,
+"urban_ring": 1,
+"fares": 1,
+"rt_freq": 1,
+"bike": 1,
+"bus_lanes": 1,
+"parking": 1,
+"cordon": 1
+},
+"combo_04": {
+"urban_ring": 1,
+"rt_freq": 1,
+"bike": 1,
+"tod": 1,
+"bus_freq": 1,
+"red_blue": 1,
+"fares": 1,
+"cordon": 2
+},
+"combo_05": {
+"urban_ring": 1,
+"tod": 1,
+"parking": 1,
+"bus_lanes": 1,
+"rt_freq": 1
+},
+"combo_06": {
+"fares": 3,
+"cordon": 1,
+"urban_ring": 1,
+"bus_lanes": 2,
+"regional_rail": 2,
+"red_blue": 1
+},
+"combo_07": {
+"red_blue": 1,
+"parking": 1,
+"bike": 1,
+"regional_rail": 1,
+"tod": 2,
+"cordon": 1,
+"fares": 1
+},
+"combo_08": {
+"regional_rail": 1,
+"bike": 1,
+"parking": 1,
+"tod": 1,
+"cordon": 1,
+"red_blue": 1
+},
+"combo_09": {
+"bus_lanes": 1,
+"bus_freq": 2,
+"regional_rail": 2,
+"fares": 2,
+"cordon": 2
+},
+"combo_10": {
+"urban_ring": 1,
+"parking": 1,
+"red_blue": 1,
+"bus_lanes": 2
+},
+"combo_11": {
+"urban_ring": 1,
+"rt_freq": 1,
+"tod": 1,
+"parking": 1,
+"fares": 3,
+"red_blue": 1
+},
+"combo_12": {
+"urban_ring": 1,
+"fares": 1,
+"bike": 1,
+"bus_lanes": 1,
+"parking": 1,
+"red_blue": 1,
+"rt_freq": 1
+},
+"combo_13": {
+"bus_freq": 2,
+"tod": 2,
+"regional_rail": 1,
+"bus_lanes": 2
+},
+"combo_14": {
+"red_blue": 1,
+"fares": 1,
+"bus_freq": 1,
+"urban_ring": 1
+},
+"combo_15": {
+"fares": 3,
+"parking": 1,
+"bike": 1,
+"bus_lanes": 2,
+"regional_rail": 1,
+"urban_ring": 1,
+"tod": 2
+},
+"combo_16": {
+"tod": 2,
+"regional_rail": 1,
+"red_blue": 1,
+"cordon": 2
+},
+"combo_17": {
+"bus_freq": 1,
+"cordon": 1,
+"fares": 2,
+"bike": 1,
+"parking": 1,
+"rt_freq": 1
+},
+"combo_18": {
+"red_blue": 1,
+"rt_freq": 1,
+"parking": 1,
+"bus_lanes": 2,
+"cordon": 1,
+"regional_rail": 2,
+"bike": 1,
+"tod": 2
+},
+"combo_19": {
+"bus_lanes": 1,
+"cordon": 2,
+"regional_rail": 1,
+"bus_freq": 2
+},
+"combo_20": {
+"bike": 1,
+"regional_rail": 2,
+"red_blue": 1,
+"tod": 2,
+"rt_freq": 1,
+"fares": 2,
+"parking": 1
+},
+"combo_21": {
+"regional_rail": 2,
+"red_blue": 1,
+"urban_ring": 1,
+"bus_freq": 1,
+"parking": 1,
+"bike": 1
+},
+"combo_22": {
+"regional_rail": 2,
+"tod": 2,
+"bike": 1,
+"urban_ring": 1,
+"rt_freq": 1
+},
+"combo_23": {
+"regional_rail": 1,
+"cordon": 1,
+"bus_freq": 2,
+"parking": 1
+},
+"combo_all_hi": {
+"bus_lanes": 2,
+"bus_freq": 2,
+"rt_freq": 1,
+"regional_rail": 2,
+"red_blue": 1,
+"urban_ring": 1,
+"fares": 3,
+"cordon": 2,
+"parking": 1,
+"bike": 1,
+"tod": 2
+},
+"combo_all_lo": {
+"bus_lanes": 1,
+"bus_freq": 1,
+"rt_freq": 1,
+"regional_rail": 1,
+"red_blue": 1,
+"urban_ring": 1,
+"fares": 1,
+"cordon": 1,
+"parking": 1,
+"bike": 1,
+"tod": 1
+}
+}

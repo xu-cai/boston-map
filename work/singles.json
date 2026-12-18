@@ -1,0 +1,56 @@
+{
+"single_bus_lanes_1": {
+"bus_lanes": 1
+},
+"single_bus_lanes_2": {
+"bus_lanes": 2
+},
+"single_bus_freq_1": {
+"bus_freq": 1
+},
+"single_bus_freq_2": {
+"bus_freq": 2
+},
+"single_rt_freq_1": {
+"rt_freq": 1
+},
+"single_regional_rail_1": {
+"regional_rail": 1
+},
+"single_regional_rail_2": {
+"regional_rail": 2
+},
+"single_red_blue_1": {
+"red_blue": 1
+},
+"single_urban_ring_1": {
+"urban_ring": 1
+},
+"single_fares_1": {
+"fares": 1
+},
+"single_fares_2": {
+"fares": 2
+},
+"single_fares_3": {
+"fares": 3
+},
+"single_cordon_1": {
+"cordon": 1
+},
+"single_cordon_2": {
+"cordon": 2
+},
+"single_parking_1": {
+"parking": 1
+},
+"single_bike_1": {
+"bike": 1
+},
+"single_tod_1": {
+"tod": 1
+},
+"single_tod_2": {
+"tod": 2
+}
+}

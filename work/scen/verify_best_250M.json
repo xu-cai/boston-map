@@ -1,0 +1,117 @@
+{
+ "trips_per_day": 6043861,
+ "mode_share": {
+  "DA": 0.4187,
+  "SR": 0.1482,
+  "WT": 0.1597,
+  "DT": 0.0189,
+  "BK": 0.0322,
+  "WK": 0.196,
+  "TX": 0.011,
+  "SB": 0.0154
+ },
+ "transit_share": 0.1786,
+ "sustainable_share": 0.4221,
+ "person_hours_per_day": 1983607,
+ "avg_commute_min": 35.05,
+ "road_vkm_modelled": 35483060,
+ "road_vkm_total": 96145644,
+ "road_delay_veh_hours": 370470,
+ "road_veh_hours": 2242797,
+ "congestion_index_pm": 1.766,
+ "congestion_index_am": 1.459,
+ "boardings": {
+  "Blue": 54415,
+  "Bus": 618154,
+  "Commuter Rail": 122151,
+  "Ferry": 1680,
+  "Green": 182323,
+  "Mattapan": 4269,
+  "Orange": 231704,
+  "Red": 208921,
+  "Silver Line": 36746
+ },
+ "boardings_total": 1460363,
+ "bus_speed_kmh": 17.84,
+ "bus_km": 185853,
+ "rail_train_km": 64133,
+ "cr_train_km": 29291,
+ "co2_t_day": {
+  "cars": 23902,
+  "buses": 260,
+  "rail": 608,
+  "total": 24770
+ },
+ "fare_revenue_day": 1978597,
+ "charge_revenue_day": 2926042,
+ "fare_revenue_day_res": 1250172,
+ "charge_revenue_day_res": 1882971,
+ "cost_burden_pct": {
+  "$100k+": 7.73,
+  "$50-100k": 14.84,
+  "<$50k": 24.43
+ },
+ "out_of_pocket_per_hh_year": {
+  "$100k+": 6092,
+  "$50-100k": 3728,
+  "<$50k": 1826
+ },
+ "jobs_45min_transit": 313929,
+ "car_trips_into_cordon": 301096,
+ "jobs_45min_transit_lowincome": 379932,
+ "jobs_30min_car_am": 1001837,
+ "homes_added": 50000,
+ "residents": 1857103,
+ "costs": {
+  "capital_annualised": {
+   "bus lanes": 29909623,
+   "Urban Ring BRT": 34680000,
+   "congestion charge system": 18495000,
+   "protected bike lanes": 2513302,
+   "extra buses": 87187499,
+   "extra trains": 78878215
+  },
+  "operating": {
+   "congestion charge operations": 25000000,
+   "added bus service": 476825570,
+   "added subway service": 309403058,
+   "Urban Ring operations": 58873156
+  },
+  "vehicle_hours_per_day": {
+   "bus": 3854.0,
+   "rt": 144.7,
+   "lr": 765.1,
+   "cr": 0.0,
+   "brt": 355.1
+  }
+ },
+ "spec": {
+  "bus_lanes": 2,
+  "bus_freq": 2,
+  "rt_freq": 1,
+  "regional_rail": 1,
+  "urban_ring": 1,
+  "fares": 3,
+  "cordon": 2,
+  "parking": 1,
+  "bike": 1,
+  "tod": 2
+ },
+ "name": "verify_best_250M",
+ "runtime_s": 1491,
+ "vs_ref": {
+  "user_benefit_year": 851071134,
+  "agglomeration_gdp_year": -209506869,
+  "co2_t_year": -111372,
+  "co2_value_year": 21160585,
+  "fare_revenue_change_year": -5848944,
+  "charge_revenue_year": 923166251,
+  "capital_annualised": 251663639,
+  "operating_year": 870101784,
+  "net_public_cost_year": 204448116,
+  "total_benefit_year": 662724850,
+  "bcr": 0.591,
+  "revenue_from_residents_year": 557956876,
+  "net_social_benefit_year": 98916303
+ }
+}

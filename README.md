@@ -37,3 +37,9 @@ An activity-based transport model of MAPC's 22-town Inner Core, with an optimise
 - NSGA-II search over all 93,312 combinations with a surrogate fitted to full model runs; the best packages were re-checked with full runs
 
 Code in `model/` (Python, numba, pymoo). Input data and run outputs (`work/`, `raw/`) are not in the repository.
+
+### Reproducing the model
+- `requirements-model.txt` lists the Python packages.
+- `scripts/get_model_data.sh` downloads the input data (Census ACS/PUMS, LODES, NHTS 2017/2022, MBTA GTFS and ridership, OSM roads) and the built synthetic population, networks and reference run from the `model-data-2026-12-18` release.
+- `work/` holds the run definitions (`singles.json`, `combos.json`, queues), the run scripts, the calibration (`calib.npz`), every scenario's results (`work/scen/*.json`) and the optimiser output (`work/opt/`).
+- Run one scenario: `python model/run_scenario.py my_run '{"cordon": 2, "fares": 3}'`. Run a list: `python model/batch.py work/singles.json`. Then: `python model/optimise.py fit`, `search`, `check`, and `python model/export_web.py summary`.

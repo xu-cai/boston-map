@@ -1,0 +1,104 @@
+{
+ "trips_per_day": 6043861,
+ "mode_share": {
+  "DA": 0.4534,
+  "SR": 0.1515,
+  "WT": 0.1315,
+  "DT": 0.0157,
+  "BK": 0.0192,
+  "WK": 0.2018,
+  "TX": 0.0119,
+  "SB": 0.0149
+ },
+ "transit_share": 0.1473,
+ "sustainable_share": 0.3832,
+ "person_hours_per_day": 1965894,
+ "avg_commute_min": 34.75,
+ "road_vkm_modelled": 37494052,
+ "road_vkm_total": 99918614,
+ "road_delay_veh_hours": 465840,
+ "road_veh_hours": 2422447,
+ "congestion_index_pm": 1.969,
+ "congestion_index_am": 1.584,
+ "boardings": {
+  "Blue": 45120,
+  "Bus": 507145,
+  "Commuter Rail": 101613,
+  "Ferry": 1329,
+  "Green": 135017,
+  "Mattapan": 3864,
+  "Orange": 200547,
+  "Red": 182921,
+  "Silver Line": 29019
+ },
+ "boardings_total": 1206575,
+ "bus_speed_kmh": 17.73,
+ "bus_km": 180426,
+ "rail_train_km": 45077,
+ "cr_train_km": 29291,
+ "co2_t_day": {
+  "cars": 24840,
+  "buses": 253,
+  "rail": 532,
+  "total": 25624
+ },
+ "fare_revenue_day": 2272589,
+ "charge_revenue_day": 0,
+ "fare_revenue_day_res": 1676649,
+ "charge_revenue_day_res": 0,
+ "cost_burden_pct": {
+  "$100k+": 7.46,
+  "$50-100k": 14.61,
+  "<$50k": 25.36
+ },
+ "out_of_pocket_per_hh_year": {
+  "$100k+": 5036,
+  "$50-100k": 3238,
+  "<$50k": 1857
+ },
+ "jobs_45min_transit": 302280,
+ "car_trips_into_cordon": 389710,
+ "jobs_45min_transit_lowincome": 365845,
+ "jobs_30min_car_am": 907674,
+ "homes_added": 50000,
+ "residents": 1857103,
+ "costs": {
+  "capital_annualised": {
+   "bus lanes": 29909623,
+   "extra buses": 79832607
+  },
+  "operating": {
+   "added bus service": 476825570
+  },
+  "vehicle_hours_per_day": {
+   "bus": 3854.0,
+   "rt": 0.0,
+   "lr": 0.0,
+   "cr": 0.0,
+   "brt": 0.0
+  }
+ },
+ "spec": {
+  "bus_freq": 2,
+  "tod": 2,
+  "regional_rail": 1,
+  "bus_lanes": 2
+ },
+ "name": "combo_13",
+ "runtime_s": 1101,
+ "vs_ref": {
+  "user_benefit_year": 528567889,
+  "agglomeration_gdp_year": 58855491,
+  "co2_t_year": 158066,
+  "co2_value_year": -30032445,
+  "fare_revenue_change_year": 54441465,
+  "charge_revenue_year": 0.0,
+  "capital_annualised": 109742230,
+  "operating_year": 476825570,
+  "net_public_cost_year": 532126335.0,
+  "total_benefit_year": 557390935,
+  "bcr": 0.95,
+  "revenue_from_residents_year": 51339296,
+  "net_social_benefit_year": 22162431
+ }
+}

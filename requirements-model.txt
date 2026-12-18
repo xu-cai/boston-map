@@ -1,0 +1,10 @@
+# Python 3.15 environment used for the transport model (model/)
+numpy==2.5.5
+numba==0.68.1
+pandas==3.1.2
+pyarrow==26.0.1
+geopandas==1.2.1
+shapely==2.2.0
+pyproj==3.8.0
+scipy==1.18.1
+pymoo==0.6.2

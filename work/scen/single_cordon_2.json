@@ -1,0 +1,100 @@
+{
+ "trips_per_day": 5716786,
+ "mode_share": {
+  "DA": 0.4449,
+  "SR": 0.159,
+  "WT": 0.1194,
+  "DT": 0.0169,
+  "BK": 0.0214,
+  "WK": 0.2102,
+  "TX": 0.0119,
+  "SB": 0.0163
+ },
+ "transit_share": 0.1363,
+ "sustainable_share": 0.3843,
+ "person_hours_per_day": 1801613,
+ "avg_commute_min": 34.13,
+ "road_vkm_modelled": 35302732,
+ "road_vkm_total": 96170590,
+ "road_delay_veh_hours": 361256,
+ "road_veh_hours": 2239596,
+ "congestion_index_pm": 1.728,
+ "congestion_index_am": 1.439,
+ "boardings": {
+  "Blue": 42904,
+  "Bus": 351192,
+  "Commuter Rail": 104636,
+  "Ferry": 1527,
+  "Green": 137110,
+  "Mattapan": 3739,
+  "Orange": 194110,
+  "Red": 181490,
+  "Silver Line": 22519
+ },
+ "boardings_total": 1039227,
+ "bus_speed_kmh": 17.83,
+ "bus_km": 123019,
+ "rail_train_km": 45077,
+ "cr_train_km": 29291,
+ "co2_t_day": {
+  "cars": 23908,
+  "buses": 172,
+  "rail": 532,
+  "total": 24612
+ },
+ "fare_revenue_day": 2209435,
+ "charge_revenue_day": 3081995,
+ "fare_revenue_day_res": 1538713,
+ "charge_revenue_day_res": 1975192,
+ "cost_burden_pct": {
+  "$100k+": 7.77,
+  "$50-100k": 14.99,
+  "<$50k": 26.06
+ },
+ "out_of_pocket_per_hh_year": {
+  "$100k+": 6046,
+  "$50-100k": 3815,
+  "<$50k": 2136
+ },
+ "jobs_45min_transit": 270561,
+ "car_trips_into_cordon": 313142,
+ "jobs_45min_transit_lowincome": 330214,
+ "jobs_30min_car_am": 1011144,
+ "homes_added": 0,
+ "residents": 1750029,
+ "costs": {
+  "capital_annualised": {
+   "congestion charge system": 18495000
+  },
+  "operating": {
+   "congestion charge operations": 25000000
+  },
+  "vehicle_hours_per_day": {
+   "bus": 0.0,
+   "rt": 0.0,
+   "lr": 0.0,
+   "cr": 0.0,
+   "brt": 0.0
+  }
+ },
+ "spec": {
+  "cordon": 2
+ },
+ "name": "single_cordon_2",
+ "runtime_s": 986,
+ "vs_ref": {
+  "user_benefit_year": -116485167,
+  "agglomeration_gdp_year": -592469019,
+  "co2_t_year": -161220,
+  "co2_value_year": 30631895,
+  "fare_revenue_change_year": 41490159,
+  "charge_revenue_year": 972369422,
+  "capital_annualised": 18495000,
+  "operating_year": 25000000,
+  "net_public_cost_year": -970364581,
+  "total_benefit_year": -678322291,
+  "bcr": -15.595,
+  "revenue_from_residents_year": 646225147,
+  "net_social_benefit_year": -75592144
+ }
+}
